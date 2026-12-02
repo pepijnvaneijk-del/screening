@@ -452,7 +452,7 @@
       border: 0.5pt solid #999;
       padding: 8pt 10pt;
     }
-    #afdruk .afdruk-acties { break-before: auto; }
+    #afdruk .afdruk-acties { break-before: page; }   /* actielijst op eigen pagina (achterkant) */
   }
   .namen { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
   .namen label { display: grid; gap: 6px; font-weight: 700; color: var(--indigo); }
@@ -970,7 +970,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.6';
+const SCREENING_VERSIE = '2026.12.7';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -2869,15 +2869,16 @@ function pdfMaak() {
   tekst('Opgeslagen op ' + pdfOpgeslagenOp(), x0, y, 'regular', 10, PDF_KLEUR.grijs);
   y -= 14;
 
-  // Vragen en antwoorden per blok, in twee kolommen
-  const kolB = B * 0.52, gr = 10, rh = 13, pad = 5;
+  // Vragen en antwoorden per blok, in twee kolommen. Compact, zodat een gewoon ingevuld formulier op
+  // één pagina past (actielijst op de achterkant).
+  const kolB = B * 0.52, gr = 9.5, rh = 11.5, pad = 2.5;
   for (const blok of FORMULIER.blokken) {
     const vragen = blok.vragen.filter(v => zichtbaar.has(v.id));
     if (!vragen.length) continue;
     ruimte(26 + rh + 2 * pad);
-    y -= 14;
-    tekst(blok.titel, x0, y - 12.5, 'vet', 12.5, PDF_KLEUR.indigo);
-    y -= 20;
+    y -= 8;
+    tekst(blok.titel, x0, y - 11.5, 'vet', 11.5, PDF_KLEUR.indigo);
+    y -= 18;
     for (const v of vragen) {
       const w = antwoorden[v.id];
       const leeg = scLeeg(w);
@@ -2888,16 +2889,16 @@ function pdfMaak() {
       const rechts = pdfAfbreken(antwoord, letterA, gr, B - kolB - 6);
       const hoogte = Math.max(links.length, rechts.length) * rh + 2 * pad;
       ruimte(hoogte);
-      links.forEach((r, i) => tekst(r, x0 + 4, y - pad - 9.5 - i * rh, 'regular', gr, PDF_KLEUR.tekst));
-      rechts.forEach((r, i) => tekst(r, x0 + kolB, y - pad - 9.5 - i * rh, letterA, gr, kleurA));
+      links.forEach((r, i) => tekst(r, x0 + 4, y - pad - 9 - i * rh, 'regular', gr, PDF_KLEUR.tekst));
+      rechts.forEach((r, i) => tekst(r, x0 + kolB, y - pad - 9 - i * rh, letterA, gr, kleurA));
       y -= hoogte;
       lijn(x0, y, x0 + B, y);
     }
   }
 
-  // Actielijst in vaste breedte, zoals hij in Joris wordt geplakt
-  ruimte(60);
-  y -= 22;
+  // Actielijst in vaste breedte, zoals hij in Joris wordt geplakt. Altijd op een nieuwe pagina,
+  // zodat hij bij dubbelzijdig afdrukken op de achterkant van het formulier staat.
+  nieuwePagina();
   tekst('Actielijst griffie', x0, y - 12.5, 'vet', 12.5, PDF_KLEUR.indigo);
   y -= 24;
   const mono = 9, mh = 12;
