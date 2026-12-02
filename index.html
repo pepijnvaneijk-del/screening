@@ -459,6 +459,7 @@
   .namen textarea { min-height: 170px; font-weight: 400; }
   .knoprij { display: flex; flex-wrap: wrap; gap: 8px; }
   .vraag-invoer select { width: 260px; }
+  .vraag-invoer .anders-vak { display: block; width: 260px; margin-top: 6px; }
 
   /* === Handleiding === */
   .hdl .blok-inhoud { gap: 10px; }
@@ -898,6 +899,7 @@
       <h3>Rechters en screeners</h3>
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
+      <p>Hoort een zaak bij een rechter die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf.</p>
       <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>namen.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>namen.js</strong>, dan mag dat weg.</p>
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
@@ -970,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.9';
+const SCREENING_VERSIE = '2026.12.10';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -983,6 +985,7 @@ const SCREENING_VERSIE = '2026.12.9';
 //            ('meerkeuze' = aanvinken, meer dan één antwoord mogelijk; {waarde} wordt dan bijv.
 //            'juridisch in opleiding, juridisch')
 //   lijst    (bij 'naam') 'rechters' of 'screeners': keuzelijst uit Instellingen
+//   anders   (bij 'naam') true = keuze 'Anders…' in de lijst, met een vak om zelf een naam te typen
 //   onthouden   true = laatst gekozen waarde wordt op deze computer onthouden
 //   opties   (bij 'keuze' en 'meerkeuze') de keuzemogelijkheden (zonder komma's)
 //   uitleg   (optioneel) kleine toelichting onder de vraag
@@ -1020,7 +1023,7 @@ const FORMULIER = {
         { id: 'zaaknummer', vraag: 'Zaaknummer', type: 'tekst', uitvoer: 'kop' },
         { id: 'rolnummer', vraag: 'Rolnummer', type: 'tekst', uitvoer: 'kop', voorvoegsel: 'CV EXPL',
           patroon: /^\d{2}-\d{1,6}$/, patroonHint: 'Een rolnummer ziet eruit als 26-1234. Controleer of het klopt.' },
-        { id: 'rechter', vraag: 'Rechter', type: 'naam', lijst: 'rechters', uitvoer: 'kop', optioneel: true },
+        { id: 'rechter', vraag: 'Rechter', type: 'naam', lijst: 'rechters', anders: true, uitvoer: 'kop', optioneel: true },
         { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', onthouden: true, uitvoer: 'kop' },
         { id: 'datum', vraag: 'Datum screening', type: 'datum', uitvoer: 'kop' },
         { id: 'oo', vraag: 'Betreft het een huurzaak geschikt voor de O&O-zitting?', type: 'janee',
@@ -1338,11 +1341,14 @@ async function nmOpslaan() {
 // STATE — antwoorden alleen in het geheugen
 // =====================================================================
 let antwoorden = {};
+const SC_ANDERS = '\u0000anders';   // waarde van de keuze 'Anders…' (kan geen echte naam zijn)
+let scAnders = new Set();            // vragen waarbij 'Anders…' gekozen is
 let zichtbaar = new Set();
 const alleVragen = FORMULIER.blokken.flatMap(b => b.vragen.map(v => ({ ...v, blok: b })));
 
 function scStandaard() {
   antwoorden = { datum: uVandaagISO() };
+  scAnders = new Set();
   for (const v of alleVragen) if (v.standaard !== undefined) antwoorden[v.id] = v.standaard;
   const screener = lsLees(LS_SCREENER, '');
   if (screener) antwoorden.screener = screener;
@@ -2398,16 +2404,38 @@ function scRenderVraag(v) {
     const s = uEl('select', { name: v.id, 'aria-labelledby': labelId });
     s.appendChild(uEl('option', { value: '' }, '— kies —'));
     const opties = namen[v.lijst].slice();
-    // Waarde uit de zakenlijst of een eerdere sessie die niet (meer) in de lijst staat, toch tonen.
-    if (antwoorden[v.id] && !opties.includes(antwoorden[v.id])) opties.push(antwoorden[v.id]);
+    const w = antwoorden[v.id] || '';
+    // 'Anders…': zelf een naam typen (bijv. een rechter die niet in de lijst staat). Een naam uit de
+    // zakenlijst die niet in de lijst staat, komt dan ook in dat vak.
+    const anders = v.anders && (scAnders.has(v.id) || (w && !opties.includes(w)));
+    // Zonder 'Anders…': waarde uit de zakenlijst of een eerdere sessie toch als keuze tonen.
+    if (!v.anders && w && !opties.includes(w)) opties.push(w);
     opties.forEach(n => s.appendChild(uEl('option', { value: n }, n)));
-    s.value = antwoorden[v.id] || '';
+    if (v.anders) s.appendChild(uEl('option', { value: SC_ANDERS }, 'Anders…'));
+    s.value = anders ? SC_ANDERS : w;
     s.addEventListener('change', () => {
-      antwoorden[v.id] = s.value;
-      if (v.onthouden) lsZet(LS_SCREENER, s.value);
+      if (s.value === SC_ANDERS) {
+        scAnders.add(v.id);
+        antwoorden[v.id] = '';
+        scRenderFormulier();
+        const vak = document.querySelector('[data-vraag="' + v.id + '"] input.anders-vak');
+        if (vak) vak.focus();
+      } else {
+        const was = scAnders.delete(v.id);
+        antwoorden[v.id] = s.value;
+        if (v.onthouden) lsZet(LS_SCREENER, s.value);
+        if (was) scRenderFormulier();
+      }
       scBijwerken();
     });
     invoer.appendChild(s);
+    if (anders) {
+      const vak = uEl('input', { type: 'text', class: 'anders-vak', name: v.id + '-anders',
+        'aria-label': v.vraag + ': andere naam', placeholder: 'Typ de naam' });
+      vak.value = w;
+      vak.addEventListener('input', () => { antwoorden[v.id] = vak.value; scBijwerken(); });
+      invoer.appendChild(vak);
+    }
   } else {
     const el = v.meerregels
       ? uEl('textarea', { name: v.id, 'aria-labelledby': labelId })
