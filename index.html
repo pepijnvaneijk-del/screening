@@ -899,7 +899,7 @@
       <h3>Rechters en screeners</h3>
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
-      <p>Hoort een zaak bij een rechter die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf.</p>
+      <p>Hoort een zaak bij een rechter of screener die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf. Bij <span class="ui">Screener</span> kan dat ook.</p>
       <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>namen.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>namen.js</strong>, dan mag dat weg.</p>
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.13';
+const SCREENING_VERSIE = '2026.12.16';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1025,7 +1025,7 @@ const FORMULIER = {
         { id: 'rolnummer', vraag: 'Rolnummer', type: 'tekst', uitvoer: 'kop', voorvoegsel: 'CV EXPL',
           patroon: /^\d{2}-\d{1,6}$/, patroonHint: 'Een rolnummer ziet eruit als 26-1234. Controleer of het klopt.' },
         { id: 'rechter', vraag: 'Rechter', type: 'naam', lijst: 'rechters', anders: true, uitvoer: 'kop', optioneel: true },
-        { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', onthouden: true, uitvoer: 'kop' },
+        { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', anders: true, onthouden: true, uitvoer: 'kop' },
         { id: 'datum', vraag: 'Datum screening', type: 'datum', uitvoer: 'kop' },
         { id: 'oo', vraag: 'Betreft het een huurzaak geschikt voor de O&O-zitting?', type: 'janee', uitvoer: 'planning',
           uitleg: 'O&O-zaken hebben een eigen zaakstroom: bij ja is de rest van de screening niet nodig',
@@ -1038,6 +1038,8 @@ const FORMULIER = {
             'C – complex: bovenmatig complexe zaken, zoals aardbevingszaken met een rechtsvraag die nog niet is uitgekristalliseerd.\n' +
             'D – zeer complex: als C, maar nog complexer. Zaken die je bij handelszaken misschien door een meervoudige kamer (MK) zou laten behandelen.',
           opties: ['A – standaard', 'B – niet complex', 'C – complex', 'D – zeer complex'] },
+        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitvoer: 'kop', uitleg: 'Meer dan één aanvinken kan', verbergAls: { oo: 'ja' },
+          opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'] },
       ],
     },
     {
@@ -1154,9 +1156,6 @@ const FORMULIER = {
     {
       titel: 'Afronding',
       vragen: [
-        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan', verbergAls: { oo: 'ja' },
-          opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'],
-          actie: 'Vonnis door: {waarde}' },
         { id: 'opmerkingen', vraag: 'Overige opmerkingen / aandachtspunten', type: 'tekst', meerregels: true,
           optioneel: true, uitvoer: 'opmerking', actie: '{waarde}' },
       ],
@@ -3256,6 +3255,21 @@ nmLaad();
 nmRender();
 nmVulBeheer();
 document.getElementById('versie').textContent = 'versie ' + SCREENING_VERSIE;
+// Uitleg (ⓘ) sluit bij een klik ergens anders, of met Escape; je hoeft niet precies op de i te klikken.
+function scSluitInfo(behalve) {
+  document.querySelectorAll('.vraag-info:not([hidden])').forEach(info => {
+    if (info === behalve) return;
+    info.hidden = true;
+    const knop = document.querySelector('.info-knop[aria-controls="' + info.id + '"]');
+    if (knop) knop.setAttribute('aria-expanded', 'false');
+  });
+}
+document.addEventListener('click', e => {
+  const knop = e.target.closest && e.target.closest('.info-knop');
+  const info = e.target.closest && e.target.closest('.vraag-info');
+  scSluitInfo(info || (knop && document.getElementById(knop.getAttribute('aria-controls'))));
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') scSluitInfo(null); });
 document.getElementById('uitvoer-tekst').addEventListener('copy', e => {
   const sel = String(window.getSelection());
   if (!sel || !e.clipboardData) return;
