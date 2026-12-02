@@ -650,9 +650,9 @@
 <main class="wrap" id="view-screening">
   <form id="formulier" autocomplete="off" onsubmit="return false"></form>
 
-  <aside class="uitvoer" aria-label="Actielijst voor de griffie">
+  <aside class="uitvoer" aria-label="Actielijst">
     <div class="uitvoer-kop">
-      <h2>Actielijst griffie</h2>
+      <h2>Actielijst</h2>
     </div>
     <div class="status" id="status" role="status"></div>
     <div class="snel-nee" id="snel-nee" hidden>
@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.11';
+const SCREENING_VERSIE = '2026.12.13';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1351,8 +1351,10 @@ function scStandaard() {
   antwoorden = { datum: uVandaagISO() };
   scAnders = new Set();
   for (const v of alleVragen) if (v.standaard !== undefined) antwoorden[v.id] = v.standaard;
+  // Laatst gekozen screener alleen terugzetten als die (nog) in de namenlijst staat; anders kan een
+  // naam die ooit is ingevuld (bijv. van de beheerder bij het testen) blijven terugkomen.
   const screener = lsLees(LS_SCREENER, '');
-  if (screener) antwoorden.screener = screener;
+  if (screener && (!namen.screeners.length || namen.screeners.includes(screener))) antwoorden.screener = screener;
   scStandaardMomentopname = scMomentopname();
   scPdfMomentopname = null;
 }
@@ -2517,8 +2519,10 @@ function scNaarVraag(id) {
 // =====================================================================
 // KLEMBORD & NIEUWE SCREENING
 // =====================================================================
+// Joris kan niet met de vakjes (☐) overweg: bij kopiëren worden het weer streepjes.
+function scJorisTekst(tekst) { return tekst.split('\n').map(r => r.startsWith(SC_VAKJE) ? '- ' + r.slice(SC_VAKJE.length) : r).join('\n'); }
 async function scKopieer() {
-  const tekst = scBouwTekst();
+  const tekst = scJorisTekst(scBouwTekst());
   let gelukt = false;
   try {
     await navigator.clipboard.writeText(tekst);
@@ -2737,7 +2741,7 @@ function pdfBouwAfdruk() {
     af.appendChild(tabel);
   }
   const acties = uEl('div', { class: 'afdruk-acties' });
-  acties.appendChild(uEl('h2', null, 'Actielijst griffie'));
+  acties.appendChild(uEl('h2', null, 'Actielijst'));
   acties.appendChild(uEl('pre', null, scBouwTekst()));
   af.appendChild(acties);
 }
@@ -2948,7 +2952,7 @@ function pdfMaak() {
   // Actielijst in vaste breedte, zoals hij in Joris wordt geplakt. Altijd op een nieuwe pagina,
   // zodat hij bij dubbelzijdig afdrukken op de achterkant van het formulier staat.
   nieuwePagina();
-  tekst('Actielijst griffie', x0, y - 12.5, 'vet', 12.5, PDF_KLEUR.indigo);
+  tekst('Actielijst', x0, y - 12.5, 'vet', 12.5, PDF_KLEUR.indigo);
   y -= 24;
   const mono = 9, mh = 12;
   const maxTekens = Math.floor((B - 8) / (0.6 * mono));
@@ -3252,6 +3256,12 @@ nmLaad();
 nmRender();
 nmVulBeheer();
 document.getElementById('versie').textContent = 'versie ' + SCREENING_VERSIE;
+document.getElementById('uitvoer-tekst').addEventListener('copy', e => {
+  const sel = String(window.getSelection());
+  if (!sel || !e.clipboardData) return;
+  e.clipboardData.setData('text/plain', scJorisTekst(sel));
+  e.preventDefault();
+});
 document.getElementById('knop-kopieer').addEventListener('click', scKopieer);
 document.getElementById('knop-wis').addEventListener('click', scWis);
 scStandaard();
