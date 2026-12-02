@@ -697,9 +697,9 @@
   <section class="blok">
     <h2 class="blok-titel">Zakenlijst importeren</h2>
     <div class="blok-inhoud">
-      <p>Maak in Joris een uitdraai van de zakenlijst en sla die op als CSV-bestand. Kies dat bestand hieronder. In het formulier kun je daarna een zaak kiezen; zaaknummer, rolnummer en rechter worden dan vanzelf ingevuld.</p>
+      <p>Maak in IRIS een uitdraai van de zakenlijst en sla die op als CSV-bestand. Kies dat bestand hieronder. In het formulier kun je daarna een zaak kiezen; zaaknummer, rolnummer en rechter worden dan vanzelf ingevuld.</p>
       <p class="hint">De lijst blijft alleen in deze browser en verdwijnt als je de pagina sluit. Er wordt niets verstuurd.</p>
-      <label class="knop knop-secundair bestandknop">Zakenlijst uit Joris kiezen
+      <label class="knop knop-secundair bestandknop">Zakenlijst uit IRIS kiezen
         <input type="file" id="zl-bestand" accept=".csv,.txt,text/csv">
       </label>
       <div class="melding" id="zl-melding" role="status"></div>
@@ -760,9 +760,9 @@
       <p>Verdeel de zaken van een screeningsronde over de screeners. Sla de verdeling daarna op in de map van de ronde in de teammap, bijvoorbeeld <em>Screening 2026 week 46</em>. Kiest een screener die map in het formulier, dan ziet de screener meteen de eigen zaken.</p>
       <p class="hint">Er wordt niets bewaard tot je op <span class="ui">Verdeling opslaan</span> klikt. Sluit je deze pagina eerder, dan is de verdeling weg.</p>
 
-      <h3>1. Kies de uitdraai uit Joris</h3>
+      <h3>1. Kies de uitdraai uit IRIS</h3>
       <p class="hint">Een CSV-bestand met de zaken van deze ronde. Wil je een verdeling aanpassen, kies dan het bestand <strong>verdeling.csv</strong> uit de map van de ronde.</p>
-      <label class="knop knop-secundair bestandknop">Uitdraai uit Joris kiezen
+      <label class="knop knop-secundair bestandknop">Uitdraai uit IRIS kiezen
         <input type="file" id="vd-bestand" accept=".csv,.txt,text/csv">
       </label>
       <div class="melding" id="vd-bestand-melding" role="status"></div>
@@ -893,7 +893,7 @@
     <h2 class="blok-titel">Instellingen</h2>
     <div class="blok-inhoud">
       <h3>Zakenlijst importeren</h3>
-      <p>Maak in Joris een uitdraai van de zakenlijst als CSV-bestand en kies dat bestand bij <span class="ui">Instellingen</span>. Het formulier herkent de kolommen voor zaaknummer, rolnummer, rechter, eiser en gedaagde aan hun naam. Klopt een kolom niet, kies dan zelf de juiste kolom. De zakenlijst blijft alleen staan tot je de pagina sluit.</p>
+      <p>Maak in IRIS een uitdraai van de zakenlijst als CSV-bestand en kies dat bestand bij <span class="ui">Instellingen</span>. Het formulier herkent de kolommen voor zaaknummer, rolnummer, rechter, eiser en gedaagde aan hun naam. Klopt een kolom niet, kies dan zelf de juiste kolom. De zakenlijst blijft alleen staan tot je de pagina sluit.</p>
       <h3>Rechters en screeners</h3>
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
@@ -901,9 +901,9 @@
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
         <li>Maak in de teammap een map voor de ronde, bijvoorbeeld <em>Screening 2026 week 46</em>. Zet het jaar vooraan en gebruik twee cijfers voor de week (week 06), dan staan de mappen op volgorde.</li>
-        <li>Klik in <span class="ui">Instellingen</span> op <span class="ui">Zaken verdelen (alleen voor de beheerder)</span> en kies de uitdraai uit Joris (CSV-bestand).</li>
+        <li>Klik in <span class="ui">Instellingen</span> op <span class="ui">Zaken verdelen (alleen voor de beheerder)</span> en kies de uitdraai uit IRIS (CSV-bestand).</li>
         <li>Vink aan wie er deze keer screenen en klik op <span class="ui">Verdeel eerlijk</span>. Elke screener krijgt ongeveer evenveel zaken. Met <span class="ui">Zaken van dezelfde eiser bij één screener houden</span> gaan bijvoorbeeld alle zaken van één woningcorporatie naar dezelfde screener.</li>
-        <li>Pas per zaak zo nodig de screener of de rechter aan. Staat de rechter al in Joris, dan is die al ingevuld.</li>
+        <li>Pas per zaak zo nodig de screener of de rechter aan. Staat de rechter al in de uitdraai uit IRIS, dan is die al ingevuld.</li>
         <li>Klik op <span class="ui">Verdeling opslaan</span> en sla het bestand op in de map van de ronde. Laat de naam met <strong>verdeling</strong> beginnen, bijvoorbeeld <em>verdeling.csv</em>. Anders vindt het formulier hem niet.</li>
       </ol>
       <p class="hint">Iets omgooien tijdens de ronde? Kies in het verdeelscherm de opgeslagen verdeling, pas hem aan en sla hem opnieuw op in dezelfde map. Screeners zien de wijziging als ze weer naar het formulier gaan.</p>
@@ -966,7 +966,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.11.10';
+const SCREENING_VERSIE = '2026.12.1';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1186,7 +1186,7 @@ function nmSchoon(lijst) {
 }
 function nmUitTekst(tekst) { return nmSchoon(tekst.split(/\r?\n/)); }
 
-// Zoekt een naam uit Joris (bijv. "mr. J. de Vries") op in de namenlijst: eerst precies (zonder
+// Zoekt een naam uit IRIS (bijv. "mr. J. de Vries") op in de namenlijst: eerst precies (zonder
 // "mr.", leestekens en hoofdletters), anders op achternaam als die maar één keer voorkomt.
 // Geen match: ''.
 function nmZoekNaam(tekst, lijst) {
@@ -1273,21 +1273,28 @@ async function nmOpslaan() {
   if (!data.rechters.length && !data.screeners.length) { nmMelding('Vul minstens één naam in.', 'fout'); return; }
   if (data.feedback && !/^[^\s@]+@[^\s@]+$/.test(data.feedback)) { nmMelding('Het mailadres klopt niet. Controleer het of laat het veld leeg.', 'fout'); return; }
   const inhoud = nmBestandInhoud(data);
-  let waar = 'namen.js';
+  let waar = null, geblokkeerd = false;
   if (typeof window.showSaveFilePicker === 'function') {
+    let handle = null;
     try {
-      const handle = await window.showSaveFilePicker({ id: 'screening-namen', suggestedName: 'namen.js',
+      handle = await window.showSaveFilePicker({ id: 'screening-namen', suggestedName: 'namen.js',
         types: [{ description: 'Namenlijst screeningsformulier', accept: { 'text/javascript': ['.js'] } }] });
-      const w = await handle.createWritable();
-      await w.write(inhoud);
-      await w.close();
-      waar = handle.name;
     } catch (e) {
-      if (e.name === 'AbortError') return;
-      nmMelding('Opslaan lukte niet: ' + e.message, 'fout');
-      return;
+      if (e.name === 'AbortError') return;   // venster geannuleerd: niets opgeslagen
     }
-  } else {
+    if (handle) {
+      // Edge/Chrome schrijven eerst een tijdelijk bestand en controleren dat bij het afsluiten.
+      // Een .js-bestand kan daarbij door de beveiliging (SmartScreen/Safe Browsing) worden
+      // tegengehouden: het tijdelijke bestand verdwijnt dan weer. Val in dat geval terug op downloaden.
+      try {
+        const w = await handle.createWritable();
+        await w.write(inhoud);
+        await w.close();
+        waar = handle.name;
+      } catch (e) { geblokkeerd = true; }
+    }
+  }
+  if (!waar) {
     const a = uEl('a', { href: URL.createObjectURL(new Blob([inhoud], { type: 'text/javascript' })), download: 'namen.js' });
     document.body.appendChild(a);
     a.click();
@@ -1301,6 +1308,12 @@ async function nmOpslaan() {
   scRenderFormulier();
   scBijwerken();
   if (vdTabel) vdRender();
+  if (geblokkeerd) {
+    nmMelding('De browser liet het opslaan in die map niet toe. Dat gebeurt bij .js-bestanden door de beveiliging van de browser. ' +
+      'Het bestand namen.js is daarom gedownload naar je map Downloads. Vraagt de browser of je het bestand wilt behouden, kies dan Behouden. ' +
+      'Zet namen.js daarna zelf in de teammap naast screening.html en vervang het oude bestand.', 'fout');
+    return;
+  }
   nmMelding('Opgeslagen als ' + waar + '. Staat het bestand nog niet in de teammap naast screening.html, zet het daar dan neer. ' +
     'Collega’s zien de nieuwe namen de volgende keer dat ze het formulier openen.', 'goed');
 }
@@ -2251,16 +2264,22 @@ async function vdOpslaan(toch) {
   const inhoud = vdCSV();
   let waar, naam = 'verdeling.csv';
   if (typeof window.showSaveFilePicker === 'function') {
+    let handle;
     try {
-      const handle = await window.showSaveFilePicker({ id: 'screening-verdeling', suggestedName: 'verdeling.csv',
+      handle = await window.showSaveFilePicker({ id: 'screening-verdeling', suggestedName: 'verdeling.csv',
         types: [{ description: 'Verdeling screeningsronde (CSV)', accept: { 'text/csv': ['.csv'] } }] });
+    } catch (e) {
+      if (e.name === 'AbortError') return;   // venster geannuleerd
+      vdMelding('Opslaan lukte niet: ' + e.message, 'fout');
+      return;
+    }
+    try {
       const w = await handle.createWritable();
       await w.write(inhoud);
       await w.close();
       naam = waar = handle.name;
     } catch (e) {
-      if (e.name === 'AbortError') return;
-      vdMelding('Opslaan lukte niet: ' + e.message, 'fout');
+      vdMelding('Opslaan lukte niet: de browser of de map liet het niet toe (' + e.message + '). Probeer een andere map, of sla op in Downloads en zet het bestand daarna zelf in de map van de ronde.', 'fout');
       return;
     }
   } else {
@@ -2963,7 +2982,7 @@ const RL_STAPPEN = [
   { titel: 'Sla het formulier altijd op', doel: '#knop-pdf', view: 'screening', privacy: true,
     tekst: '<p>Sla het ingevulde formulier op als PDF. Je krijgt eerst te zien of er nog vragen openstaan.</p><p>Heb je de map van de ronde gekozen, dan gaat het formulier meteen in die map. Anders kies je zelf de afgesproken map; de bestandsnaam staat al klaar.</p>' },
   { titel: 'Instellingen', doel: '.app-nav-btn[data-view="instellingen"]', view: 'screening',
-    tekst: '<p>Hier kies je de zakenlijst uit Joris en zie je welke rechters en screeners in de keuzelijst staan. De beheerder verdeelt hier ook de zaken van een screeningsronde.</p>' },
+    tekst: '<p>Hier kies je de zakenlijst uit IRIS en zie je welke rechters en screeners in de keuzelijst staan. De beheerder verdeelt hier ook de zaken van een screeningsronde.</p>' },
   { titel: 'Handleiding', doel: '.app-nav-btn[data-view="handleiding"]', view: 'screening',
     tekst: '<p>In de handleiding lees je alles nog eens na. Daar kun je ook een spiekbriefje afdrukken en deze rondleiding opnieuw starten.</p>' },
 ];
