@@ -552,6 +552,7 @@
   .info-knop[aria-expanded="true"] { background: var(--petrol); color: var(--wit); }
   .info-knop:focus-visible { outline: 2px solid var(--magenta); outline-offset: 2px; }
   .vraag-info {
+    white-space: pre-line;   /* \n in een uitleg = nieuwe regel */
     margin-top: 6px;
     padding: 8px 12px;
     background: var(--petrol-50);
@@ -969,7 +970,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.4';
+const SCREENING_VERSIE = '2026.12.5';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -985,7 +986,7 @@ const SCREENING_VERSIE = '2026.12.4';
 //   onthouden   true = laatst gekozen waarde wordt op deze computer onthouden
 //   opties   (bij 'keuze' en 'meerkeuze') de keuzemogelijkheden (zonder komma's)
 //   uitleg   (optioneel) kleine toelichting onder de vraag
-//   info     (optioneel) uitleg achter een ⓘ-knopje, bijv. wat een afkorting betekent
+//   info     (optioneel) uitleg achter een ⓘ-knopje, bijv. wat een afkorting betekent; \n = nieuwe regel
 //   patroon / patroonHint  (bij 'tekst', optioneel) controle op de vorm, met waarschuwing
 //   ja / nee (bij 'janee') de actie voor de griffie bij dat antwoord
 //   actie    (bij 'keuze', 'meerkeuze', 'tekst', 'getal') de actie zodra er iets is ingevuld
@@ -1022,7 +1023,11 @@ const FORMULIER = {
         { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', onthouden: true, uitvoer: 'kop' },
         { id: 'datum', vraag: 'Datum screening', type: 'datum', uitvoer: 'kop' },
         { id: 'moeilijkheid', vraag: 'Moeilijkheidsgraad', type: 'keuze', uitvoer: 'kop',
-          info: 'Schat zelf in hoe bewerkelijk de zaak is. Let bijvoorbeeld op het aantal geschilpunten, de aard van de rechtsvraag, de partijen en het belang van de zaak. Hoe meer daarvan zwaar weegt, hoe hoger de letter.',
+          info: 'Schat zelf in hoe bewerkelijk de zaak is. Let bijvoorbeeld op het aantal geschilpunten, de aard van de rechtsvraag, de partijen en het belang van de zaak. Hoe meer daarvan zwaar weegt, hoe hoger de letter.\n\n' +
+            'A – standaard: eenvoudige zaken, zoals een onbetaalde zorgverzekering of een boete van de NS.\n' +
+            'B – niet complex: het gros van de zaken, behalve als ze bovenmatig complex zijn.\n' +
+            'C – complex: bovenmatig complexe zaken, zoals aardbevingszaken met een rechtsvraag die nog niet is uitgekristalliseerd.\n' +
+            'D – zeer complex: als C, maar nog complexer. Zaken die je bij handelszaken misschien door een meervoudige kamer (MK) zou laten behandelen.',
           opties: ['A – standaard', 'B – niet complex', 'C – complex', 'D – zeer complex'] },
       ],
     },
