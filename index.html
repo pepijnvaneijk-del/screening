@@ -845,7 +845,7 @@
       <ol>
         <li><strong>Kies de zaak.</strong> Werk je met een screeningsronde, klik dan bovenaan op <span class="ui">Map van de ronde kiezen</span> en daarna op je zaak (zie <a href="#hdl-ronde">Werken met een screeningsronde</a>). Heb je een zakenlijst geïmporteerd, typ dan bovenaan een rolnummer, zaaknummer of partijnaam en kies de zaak. Zaaknummer, rolnummer en rechter worden dan ingevuld. Anders vul je ze zelf in. Bij het rolnummer staat <span class="ui">CV EXPL</span> er al voor.</li>
         <li><strong>Kies de screener</strong> uit de keuzelijst. De screener wordt onthouden voor de volgende keer. De rechter is nog niet bekend? Laat dat veld dan leeg; het hoeft niet ingevuld te worden.</li>
-        <li><strong>Beantwoord de vragen.</strong> Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
+        <li><strong>Beantwoord de vragen.</strong> Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Is een zaak geschikt voor de pilot regiegesprek, dan zet het formulier Mondelinge behandeling vanzelf op nee, want dan volgt standaard een tweede schriftelijke ronde. Bij <span class="ui">Vonnis door</span> kun je meer dan één functionaris aanvinken. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
         <li><strong>Alleen een paar dingen bijzonder?</strong> Beantwoord die vragen en klik daarna bij de actielijst op <span class="ui">Overige ja/nee-vragen op Nee zetten</span>. Vragen waarbij Nee juist een actie oplevert (zoals <span class="ui">AT akkoord?</span> of <span class="ui">Spoedeisend?</span>), blijven open zodat je ze bewust beantwoordt.</li>
         <li><strong>Houd de actielijst rechts in de gaten.</strong> Die groeit mee met je antwoorden. Een magenta stip bij een vraag betekent dat die nog niet beantwoord is. Bovenaan de actielijst zie je hoeveel vragen nog openstaan.</li>
       </ol>
@@ -969,7 +969,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.2';
+const SCREENING_VERSIE = '2026.12.3';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -978,20 +978,24 @@ const SCREENING_VERSIE = '2026.12.2';
 // te begrijpen. Per vraag:
 //   id       unieke korte naam (geen spaties), gebruikt in toonAls en in {…}
 //   vraag    de tekst op het scherm
-//   type     'janee' | 'keuze' | 'tekst' | 'getal' | 'datum' | 'naam'
+//   type     'janee' | 'keuze' | 'meerkeuze' | 'tekst' | 'getal' | 'datum' | 'naam'
+//            ('meerkeuze' = aanvinken, meer dan één antwoord mogelijk; {waarde} wordt dan bijv.
+//            'juridisch in opleiding, juridisch')
 //   lijst    (bij 'naam') 'rechters' of 'screeners': keuzelijst uit Instellingen
 //   onthouden   true = laatst gekozen waarde wordt op deze computer onthouden
-//   opties   (alleen bij 'keuze') de keuzemogelijkheden
+//   opties   (bij 'keuze' en 'meerkeuze') de keuzemogelijkheden (zonder komma's)
 //   uitleg   (optioneel) kleine toelichting onder de vraag
 //   info     (optioneel) uitleg achter een ⓘ-knopje, bijv. wat een afkorting betekent
 //   patroon / patroonHint  (bij 'tekst', optioneel) controle op de vorm, met waarschuwing
 //   ja / nee (bij 'janee') de actie voor de griffie bij dat antwoord
-//   actie    (bij 'keuze', 'tekst', 'getal') de actie zodra er iets is ingevuld
+//   actie    (bij 'keuze', 'meerkeuze', 'tekst', 'getal') de actie zodra er iets is ingevuld
 //   acties   (bij 'keuze', optioneel) afwijkende actie per keuze, bijv. { anders: '…' }
 //   uitvoer  waar het antwoord terechtkomt: 'actie' (standaard), 'kop' of 'opmerking'
 //   toonAls  vraag alleen tonen bij bepaalde antwoorden, bijv. { bewind: 'ja' }.
 //            Een lijst [ {…}, {…} ] betekent: tonen als één daarvan klopt.
 //   standaard   (optioneel) antwoord dat al is ingevuld bij een nieuwe screening
+//   zetOok   (bij 'janee', optioneel) andere antwoorden die vanzelf worden ingevuld zodra je dit
+//            antwoord kiest, bijv. { ja: { mondeling: 'nee' } }. Daarna nog gewoon te wijzigen.
 //   optioneel   true = hoeft niet ingevuld te worden
 //   meerregels  true = groot tekstvak
 //   voorvoegsel (bij 'tekst') vaste tekst vóór het invulveld, komt ook in de uitvoer
@@ -1051,8 +1055,8 @@ const FORMULIER = {
           info: 'Check zowel de absolute als de relatieve bevoegdheid. Absoluut: gaat het om een aardzaak, of is het financieel belang niet hoger dan € 25.000? Relatief: is er een aanknopingspunt voor de bevoegdheid van deze rechtbank? Is een van beide niet het geval, dan ambtshalve verwijzen.',
           ja: 'Voor vonnis voorleggen aan JJM (ambtshalve verwijzen)' },
         { id: 'pilot', vraag: 'Geschikt voor de pilot regiegesprek?', type: 'janee', uitvoer: 'opmerking',
-          info: 'Het gaat om de pilot regiegesprek. Of een zaak daarvoor geschikt is, beslis je zelf als screener.',
-          ja: 'Geschikt voor de pilot' },
+          info: 'Het gaat om de pilot regiegesprek. Of een zaak daarvoor geschikt is, beslis je zelf als screener. Het standaard vervolg is dan een tweede schriftelijke ronde. Kies je Ja, dan wordt Mondelinge behandeling daarom vanzelf op Nee gezet. Dat kun je zo nodig weer aanpassen.',
+          ja: 'Geschikt voor de pilot', zetOok: { ja: { mondeling: 'nee' } } },
         { id: 'anders', vraag: 'Andere bijzonderheden?', type: 'janee', uitvoer: 'opmerking',
           ja: '{andersTekst}' },
         { id: 'andersTekst', vraag: 'Welke?', type: 'tekst', meerregels: true, toonAls: { anders: 'ja' } },
@@ -1137,7 +1141,7 @@ const FORMULIER = {
     {
       titel: 'Afronding',
       vragen: [
-        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'keuze',
+        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan',
           opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'],
           actie: 'Vonnis door: {waarde}' },
         { id: 'opmerkingen', vraag: 'Overige opmerkingen / aandachtspunten', type: 'tekst', meerregels: true,
@@ -2351,9 +2355,32 @@ function scRenderVraag(v) {
       const l = uEl('label');
       const r = uEl('input', { type: 'radio', name: v.id, value: waarde });
       r.checked = antwoorden[v.id] === waarde;
-      r.addEventListener('change', () => { antwoorden[v.id] = waarde; scBijwerken(); });
+      r.addEventListener('change', () => {
+        antwoorden[v.id] = waarde;
+        const ook = v.zetOok && v.zetOok[waarde];
+        if (ook) { Object.assign(antwoorden, ook); scRenderFormulier(); }
+        scBijwerken();
+      });
       l.appendChild(r);
       l.appendChild(document.createTextNode(label));
+      seg.appendChild(l);
+    }
+    invoer.appendChild(seg);
+  } else if (v.type === 'meerkeuze') {
+    // Opgeslagen als tekst met komma's, in de volgorde van de opties.
+    const seg = uEl('div', { class: 'seg', role: 'group', 'aria-labelledby': labelId });
+    const gekozen = () => String(antwoorden[v.id] || '').split(', ').filter(Boolean);
+    for (const optie of v.opties) {
+      const l = uEl('label');
+      const c = uEl('input', { type: 'checkbox', name: v.id, value: optie });
+      c.checked = gekozen().includes(optie);
+      c.addEventListener('change', () => {
+        const nu = gekozen();
+        antwoorden[v.id] = v.opties.filter(o => o === optie ? c.checked : nu.includes(o)).join(', ');
+        scBijwerken();
+      });
+      l.appendChild(c);
+      l.appendChild(document.createTextNode(optie));
       seg.appendChild(l);
     }
     invoer.appendChild(seg);
