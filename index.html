@@ -883,7 +883,7 @@
       <p>Onder de actielijst staan drie stappen. Elke stap krijgt een groen vinkje als hij klaar is.</p>
       <ol>
         <li><span class="ui">Kopieer actielijst voor Joris</span>. Ga naar Joris en plak de lijst met Ctrl+V.</li>
-        <li><span class="ui">Formulier opslaan als PDF</span>. Zijn er nog vragen open, dan zie je welke; kies <span class="ui">Verder invullen</span> of <span class="ui">Toch opslaan</span>. Heb je de map van de ronde gekozen, dan gaat het formulier meteen in die map. Anders verschijnt een venster <em>Opslaan als</em>: kies de afgesproken map. De bestandsnaam staat al klaar, bijvoorbeeld <em>Screening CV EXPL 26-1234 2026-10-28.pdf</em>. De volgende keer opent het venster weer in dezelfde map.</li>
+        <li><span class="ui">Formulier opslaan als PDF</span>. Zijn er nog vragen open, dan zie je welke; kies <span class="ui">Verder invullen</span> of <span class="ui">Toch opslaan</span>. Heb je de map van de ronde gekozen, dan gaat het formulier meteen in die map. Anders verschijnt een venster <em>Opslaan als</em>: kies de afgesproken map. De bestandsnaam staat al klaar, bijvoorbeeld <em>Screening CV EXPL 26-1234 2026-10-28.pdf</em>. De volgende keer opent het venster weer in dezelfde map. Na het opslaan opent <span class="ui">Bekijk de PDF</span> het formulier in een nieuw tabblad, om te controleren of af te drukken.</li>
         <li><span class="ui">Volgende zaak</span> maakt het formulier leeg. Is het formulier nog niet opgeslagen, dan krijg je eerst een waarschuwing. Per ongeluk geklikt? Klik dan binnen 10 seconden op <span class="ui">Ongedaan maken</span>.</li>
       </ol>
       <p class="hint">Verander je iets na het kopiëren of opslaan, dan verdwijnt het vinkje. Kopieer of sla dan opnieuw op.</p>
@@ -970,7 +970,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.8';
+const SCREENING_VERSIE = '2026.12.9';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -2526,9 +2526,13 @@ function scRenderAfronden() {
   document.querySelector('#stap-pdf .stap-nr').textContent = pdfKlaar ? '✓' : '2';
   document.getElementById('hint-kopie').textContent = kopieKlaar ? 'Gekopieerd. Plak hem in Joris met Ctrl+V.'
     : scKopieMomentopname && !leeg ? 'Gewijzigd na het kopiëren: kopieer opnieuw.' : 'Plak hem daarna in Joris met Ctrl+V.';
-  document.getElementById('hint-pdf').textContent = pdfKlaar ? 'Opgeslagen' + (scPdfNaam ? ' als ' + scPdfNaam : '') + '.'
+  const hintPdf = document.getElementById('hint-pdf');
+  hintPdf.textContent = pdfKlaar ? 'Opgeslagen' + (scPdfNaam ? ' als ' + scPdfNaam : '') + '. '
     : scPdfMomentopname && !leeg ? 'Gewijzigd na het opslaan: sla opnieuw op.'
     : rdMap ? 'Het formulier komt als PDF in de map ' + rdMap.name + '.' : 'Het formulier wordt opgeslagen als PDF.';
+  if (pdfKlaar && pdfBekijkUrl) {
+    hintPdf.appendChild(uEl('a', { href: pdfBekijkUrl, target: '_blank', rel: 'noopener', id: 'pdf-bekijk' }, 'Bekijk de PDF'));
+  }
 }
 
 // "Overige ja/nee-vragen op Nee": alleen vragen waarbij Nee geen actie oplevert en geen
@@ -2741,7 +2745,7 @@ async function pdfBewaarIn(basis, naam, bytes, momentopname) {
       const w = await fh.createWritable();
       await w.write(bytes);
       await w.close();
-      pdfGelukt(momentopname, pdfPlek(doel, true), doel, doel + ' in de map ' + rdMap.name);
+      pdfGelukt(momentopname, pdfPlek(doel, true), doel, doel + ' in de map ' + rdMap.name, bytes);
       rdVernieuw();
       return;
     } catch (e) {
@@ -2766,7 +2770,7 @@ async function pdfBewaarIn(basis, naam, bytes, momentopname) {
         const w = await handle.createWritable();
         await w.write(bytes);
         await w.close();
-        pdfGelukt(momentopname, pdfPlek(handle.name, false), handle.name, handle.name);
+        pdfGelukt(momentopname, pdfPlek(handle.name, false), handle.name, handle.name, bytes);
         return;
       } catch (e) { /* schrijven lukte niet: val terug op downloaden */ }
     }
@@ -2775,12 +2779,18 @@ async function pdfBewaarIn(basis, naam, bytes, momentopname) {
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-  pdfGelukt(momentopname, pdfPlek(naam, false), naam, naam + ' in je map Downloads');
+  pdfGelukt(momentopname, pdfPlek(naam, false), naam, naam + ' in je map Downloads', bytes);
 }
-function pdfGelukt(momentopname, plek, naam, waar) {
+// De laatst opgeslagen PDF, om te bekijken via "Bekijk de PDF" (alleen in het geheugen van deze
+// pagina; een nieuwe PDF vervangt hem). Automatisch openen kan niet: na het Opslaan als-venster
+// laat de browser geen nieuw tabblad meer openen zonder nieuwe klik.
+let pdfBekijkUrl = null;
+function pdfGelukt(momentopname, plek, naam, waar, bytes) {
   if (rdOverslaan) rdFout = '';
   scPdfMomentopname = momentopname;
   scPdfNaam = waar;
+  if (pdfBekijkUrl) URL.revokeObjectURL(pdfBekijkUrl);
+  pdfBekijkUrl = bytes ? URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' })) : null;
   // Onthouden (alleen zolang de pagina open is) dat deze zaak klaar is: ✓ in de lijst en een
   // waarschuwing als iemand hem op deze computer nog eens kiest.
   scEigenPdfs.add(plek);
