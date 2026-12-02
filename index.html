@@ -846,7 +846,7 @@
       <ol>
         <li><strong>Kies de zaak.</strong> Werk je met een screeningsronde, klik dan bovenaan op <span class="ui">Map van de ronde kiezen</span> en daarna op je zaak (zie <a href="#hdl-ronde">Werken met een screeningsronde</a>). Heb je een zakenlijst geïmporteerd, typ dan bovenaan een rolnummer, zaaknummer of partijnaam en kies de zaak. Zaaknummer, rolnummer en rechter worden dan ingevuld. Anders vul je ze zelf in. Bij het rolnummer staat <span class="ui">CV EXPL</span> er al voor.</li>
         <li><strong>Kies de screener</strong> uit de keuzelijst. De screener wordt onthouden voor de volgende keer. De rechter is nog niet bekend? Laat dat veld dan leeg; het hoeft niet ingevuld te worden.</li>
-        <li><strong>Beantwoord de vragen.</strong> Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Is een zaak geschikt voor de pilot regiegesprek, dan zet het formulier Mondelinge behandeling vanzelf op nee, want dan volgt standaard een tweede schriftelijke ronde. Bij <span class="ui">Griffier</span> en <span class="ui">Vonnis door</span> kun je meer dan één functionaris aanvinken. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
+        <li><strong>Beantwoord de vragen.</strong> De eerste vraag is of het een huurzaak is die geschikt is voor de O&amp;O-zitting. Is dat zo, dan verdwijnt de rest van de screening, want O&amp;O-zaken hebben een eigen zaakstroom. Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Is een zaak geschikt voor de pilot regiegesprek, dan zet het formulier Mondelinge behandeling vanzelf op nee, want dan volgt standaard een tweede schriftelijke ronde. Bij <span class="ui">Griffier</span> en <span class="ui">Vonnis door</span> kun je meer dan één functionaris aanvinken. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
         <li><strong>Alleen een paar dingen bijzonder?</strong> Beantwoord die vragen en klik daarna bij de actielijst op <span class="ui">Overige ja/nee-vragen op Nee zetten</span>. Vragen waarbij Nee juist een actie oplevert (zoals <span class="ui">AT akkoord?</span> of <span class="ui">Spoedeisend?</span>), blijven open zodat je ze bewust beantwoordt.</li>
         <li><strong>Houd de actielijst rechts in de gaten.</strong> Die groeit mee met je antwoorden. Een magenta stip bij een vraag betekent dat die nog niet beantwoord is. Bovenaan de actielijst zie je hoeveel vragen nog openstaan.</li>
       </ol>
@@ -970,7 +970,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.7';
+const SCREENING_VERSIE = '2026.12.8';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -994,6 +994,7 @@ const SCREENING_VERSIE = '2026.12.7';
 //   uitvoer  waar het antwoord terechtkomt: 'actie' (standaard), 'kop' of 'opmerking'
 //   toonAls  vraag alleen tonen bij bepaalde antwoorden, bijv. { bewind: 'ja' }.
 //            Een lijst [ {…}, {…} ] betekent: tonen als één daarvan klopt.
+//   verbergAls  het omgekeerde: vraag (of blok) verbergen bij bepaalde antwoorden, bijv. { oo: 'ja' }.
 //   standaard   (optioneel) antwoord dat al is ingevuld bij een nieuwe screening
 //   zetOok   (bij 'janee', optioneel) andere antwoorden die vanzelf worden ingevuld zodra je dit
 //            antwoord kiest, bijv. { ja: { mondeling: 'nee' } }. Daarna nog gewoon te wijzigen.
@@ -1022,7 +1023,11 @@ const FORMULIER = {
         { id: 'rechter', vraag: 'Rechter', type: 'naam', lijst: 'rechters', uitvoer: 'kop', optioneel: true },
         { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', onthouden: true, uitvoer: 'kop' },
         { id: 'datum', vraag: 'Datum screening', type: 'datum', uitvoer: 'kop' },
-        { id: 'moeilijkheid', vraag: 'Moeilijkheidsgraad', type: 'keuze', uitvoer: 'kop',
+        { id: 'oo', vraag: 'Betreft het een huurzaak geschikt voor de O&O-zitting?', type: 'janee',
+          uitleg: 'O&O-zaken hebben een eigen zaakstroom: bij ja is de rest van de screening niet nodig',
+          info: 'O&O staat voor ontbinding en ontruiming. In principe zijn geschikt: huurzaken over woonruimte waarin ontbinding en ontruiming wordt gevraagd, waarbij een woningcorporatie de verhuurder is en het geschil alleen gaat over achterstallige huur, zonder bijkomende geschillen zoals overlast of gebreken. Bij ja wordt het specifieke tussenvonnis O04 gebruikt.',
+          ja: 'O&O-zitting: specifiek tussenvonnis O04 gebruiken' },
+        { id: 'moeilijkheid', vraag: 'Moeilijkheidsgraad', type: 'keuze', uitvoer: 'kop', verbergAls: { oo: 'ja' },
           info: 'Schat zelf in hoe bewerkelijk de zaak is. Let bijvoorbeeld op het aantal geschilpunten, de aard van de rechtsvraag, de partijen en het belang van de zaak. Hoe meer daarvan zwaar weegt, hoe hoger de letter.\n\n' +
             'A – standaard: eenvoudige zaken, zoals een onbetaalde zorgverzekering of een boete van de NS.\n' +
             'B – niet complex: het gros van de zaken, behalve als ze bovenmatig complex zijn.\n' +
@@ -1033,6 +1038,7 @@ const FORMULIER = {
     },
     {
       titel: 'Algemeen',
+      verbergAls: { oo: 'ja' },
       vragen: [
         { id: 'atAkkoord', vraag: 'AT akkoord?', type: 'janee', uitleg: 'Ambtshalve toetsing',
           info: 'Ambtshalve toetsing: punten die de rechtbank uit zichzelf moet toetsen, ook als geen van de partijen erover begint of er een beroep op doet.',
@@ -1069,6 +1075,7 @@ const FORMULIER = {
     },
     {
       titel: 'Vervolg',
+      verbergAls: { oo: 'ja' },
       vragen: [
         { id: 'mondeling', vraag: 'Mondelinge behandeling?', type: 'janee',
           uitleg: 'Bij nee volgt de tweede schriftelijke ronde' },
@@ -1092,9 +1099,6 @@ const FORMULIER = {
       titel: 'Mondelinge behandeling',
       toonAls: [{ mondeling: 'ja' }, { mondelingNa: 'ja' }],
       vragen: [
-        { id: 'oo', vraag: 'O&O geschikt voor standaardzitting?', type: 'janee',
-          info: 'Bij ja wordt het specifieke tussenvonnis O04 gebruikt.',
-          ja: 'Specifiek tussenvonnis O04 gebruiken (O&O-standaardzitting)' },
         { id: 'spoed', vraag: 'Spoedeisend?', type: 'janee',
           info: 'Spoedeisend zijn zaken die ernstige gevolgen kunnen hebben als ze niet met voorrang worden behandeld, zoals een loonvordering of een ontruiming. Een onbetaalde rekening is dat meestal niet.',
           ja: 'Plannen tussen 4 en 8 weken na beraad (spoedeisend)',
@@ -1146,7 +1150,7 @@ const FORMULIER = {
     {
       titel: 'Afronding',
       vragen: [
-        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan',
+        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan', verbergAls: { oo: 'ja' },
           opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'],
           actie: 'Vonnis door: {waarde}' },
         { id: 'opmerkingen', vraag: 'Overige opmerkingen / aandachtspunten', type: 'tekst', meerregels: true,
@@ -1362,7 +1366,8 @@ function scVoldoet(cond) {
 function scBepaalZichtbaar() {
   zichtbaar = new Set();
   for (const v of alleVragen) {
-    if (scVoldoet(v.blok.toonAls) && scVoldoet(v.toonAls)) zichtbaar.add(v.id);
+    const verborgen = [v.blok.verbergAls, v.verbergAls].some(c => c && scVoldoet(c));
+    if (!verborgen && scVoldoet(v.blok.toonAls) && scVoldoet(v.toonAls)) zichtbaar.add(v.id);
   }
 }
 function scAlsTekst(vraag, w) {
@@ -2527,12 +2532,13 @@ function scRenderAfronden() {
 }
 
 // "Overige ja/nee-vragen op Nee": alleen vragen waarbij Nee geen actie oplevert en geen
-// andere vragen laat verschijnen (zoals Mondelinge behandeling).
+// andere vragen laat verschijnen (zoals Mondelinge behandeling), en geen vragen die andere
+// vragen verbergen (zoals O&O): die beantwoordt de screener altijd zelf.
 const NEE_STUURT = new Set();
 for (const x of [...FORMULIER.blokken, ...alleVragen]) {
-  if (!x.toonAls) continue;
-  (Array.isArray(x.toonAls) ? x.toonAls : [x.toonAls]).forEach(c =>
+  if (x.toonAls) (Array.isArray(x.toonAls) ? x.toonAls : [x.toonAls]).forEach(c =>
     Object.keys(c).forEach(k => { if (c[k] === 'nee') NEE_STUURT.add(k); }));
+  if (x.verbergAls) Object.keys(x.verbergAls).forEach(k => NEE_STUURT.add(k));
 }
 function scNeeKandidaten() {
   return alleVragen.filter(v => v.type === 'janee' && zichtbaar.has(v.id) && scLeeg(antwoorden[v.id])
