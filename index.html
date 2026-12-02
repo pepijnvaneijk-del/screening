@@ -845,7 +845,7 @@
       <ol>
         <li><strong>Kies de zaak.</strong> Werk je met een screeningsronde, klik dan bovenaan op <span class="ui">Map van de ronde kiezen</span> en daarna op je zaak (zie <a href="#hdl-ronde">Werken met een screeningsronde</a>). Heb je een zakenlijst geïmporteerd, typ dan bovenaan een rolnummer, zaaknummer of partijnaam en kies de zaak. Zaaknummer, rolnummer en rechter worden dan ingevuld. Anders vul je ze zelf in. Bij het rolnummer staat <span class="ui">CV EXPL</span> er al voor.</li>
         <li><strong>Kies de screener</strong> uit de keuzelijst. De screener wordt onthouden voor de volgende keer. De rechter is nog niet bekend? Laat dat veld dan leeg; het hoeft niet ingevuld te worden.</li>
-        <li><strong>Beantwoord de vragen.</strong> Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Is een zaak geschikt voor de pilot regiegesprek, dan zet het formulier Mondelinge behandeling vanzelf op nee, want dan volgt standaard een tweede schriftelijke ronde. Bij <span class="ui">Vonnis door</span> kun je meer dan één functionaris aanvinken. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
+        <li><strong>Beantwoord de vragen.</strong> Vervolgvragen verschijnen vanzelf, bijvoorbeeld het adres bij een descente. Kies je bij <span class="ui">Mondelinge behandeling</span> voor nee, dan volgen de vragen over de tweede schriftelijke ronde. Is een zaak geschikt voor de pilot regiegesprek, dan zet het formulier Mondelinge behandeling vanzelf op nee, want dan volgt standaard een tweede schriftelijke ronde. Bij <span class="ui">Griffier</span> en <span class="ui">Vonnis door</span> kun je meer dan één functionaris aanvinken. Staat er een <span class="ui">i</span>-knopje naast een vraag, dan krijg je daarmee uitleg.</li>
         <li><strong>Alleen een paar dingen bijzonder?</strong> Beantwoord die vragen en klik daarna bij de actielijst op <span class="ui">Overige ja/nee-vragen op Nee zetten</span>. Vragen waarbij Nee juist een actie oplevert (zoals <span class="ui">AT akkoord?</span> of <span class="ui">Spoedeisend?</span>), blijven open zodat je ze bewust beantwoordt.</li>
         <li><strong>Houd de actielijst rechts in de gaten.</strong> Die groeit mee met je antwoorden. Een magenta stip bij een vraag betekent dat die nog niet beantwoord is. Bovenaan de actielijst zie je hoeveel vragen nog openstaan.</li>
       </ol>
@@ -969,7 +969,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.3';
+const SCREENING_VERSIE = '2026.12.4';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1133,7 +1133,7 @@ const FORMULIER = {
           info: 'Kies ja als er meer mensen komen dan in een gewone kantonzaal passen, bijvoorbeeld bij veel partijen, getuigen of deskundigen, een tolk, of belangstelling van publiek of pers. Vul hieronder de gewenste zaal in.',
           ja: 'Grotere zaal reserveren: {zaalNaam}' },
         { id: 'zaalNaam', vraag: 'Zaal', type: 'tekst', toonAls: { zaal: 'ja' } },
-        { id: 'griffier', vraag: 'Griffier', type: 'keuze',
+        { id: 'griffier', vraag: 'Griffier', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan',
           opties: ['junior (alleen PV)', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'],
           actie: 'Griffier: {waarde}' },
       ],
