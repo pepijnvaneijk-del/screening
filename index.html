@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.10';
+const SCREENING_VERSIE = '2026.12.11';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -994,7 +994,8 @@ const SCREENING_VERSIE = '2026.12.10';
 //   ja / nee (bij 'janee') de actie voor de griffie bij dat antwoord
 //   actie    (bij 'keuze', 'meerkeuze', 'tekst', 'getal') de actie zodra er iets is ingevuld
 //   acties   (bij 'keuze', optioneel) afwijkende actie per keuze, bijv. { anders: '…' }
-//   uitvoer  waar het antwoord terechtkomt: 'actie' (standaard), 'kop' of 'opmerking'
+//   uitvoer  waar het antwoord terechtkomt: 'actie' (standaard, onder ACTIES GRIFFIE), 'planning'
+//            (onder ACTIES PLANNING: zitting plannen, zittingsduur, griffier e.d.), 'kop' of 'opmerking'
 //   toonAls  vraag alleen tonen bij bepaalde antwoorden, bijv. { bewind: 'ja' }.
 //            Een lijst [ {…}, {…} ] betekent: tonen als één daarvan klopt.
 //   verbergAls  het omgekeerde: vraag (of blok) verbergen bij bepaalde antwoorden, bijv. { oo: 'ja' }.
@@ -1026,7 +1027,7 @@ const FORMULIER = {
         { id: 'rechter', vraag: 'Rechter', type: 'naam', lijst: 'rechters', anders: true, uitvoer: 'kop', optioneel: true },
         { id: 'screener', vraag: 'Screener', type: 'naam', lijst: 'screeners', onthouden: true, uitvoer: 'kop' },
         { id: 'datum', vraag: 'Datum screening', type: 'datum', uitvoer: 'kop' },
-        { id: 'oo', vraag: 'Betreft het een huurzaak geschikt voor de O&O-zitting?', type: 'janee',
+        { id: 'oo', vraag: 'Betreft het een huurzaak geschikt voor de O&O-zitting?', type: 'janee', uitvoer: 'planning',
           uitleg: 'O&O-zaken hebben een eigen zaakstroom: bij ja is de rest van de screening niet nodig',
           info: 'O&O staat voor ontbinding en ontruiming. In principe zijn geschikt: huurzaken over woonruimte waarin ontbinding en ontruiming wordt gevraagd, waarbij een woningcorporatie de verhuurder is en het geschil alleen gaat over achterstallige huur, zonder bijkomende geschillen zoals overlast of gebreken. Bij ja wordt het specifieke tussenvonnis O04 gebruikt.',
           ja: 'O&O-zitting: specifiek tussenvonnis O04 gebruiken' },
@@ -1058,7 +1059,7 @@ const FORMULIER = {
         { id: 'vertaling', vraag: 'Is er een vertaling?', type: 'janee', toonAls: { taal: 'ja' },
           info: 'Kijk of de partij zelf een Nederlandse vertaling van die producties heeft meegestuurd. Zo niet, dan vraagt de griffie die op.',
           nee: 'Vertaling opvragen van de producties in vreemde taal' },
-        { id: 'gevoegd', vraag: 'Gevoegde behandeling met andere zaak?', type: 'janee',
+        { id: 'gevoegd', vraag: 'Gevoegde behandeling met andere zaak?', type: 'janee', uitvoer: 'planning',
           info: 'Gevoegde behandeling: twee of meer zaken die nauw met elkaar samenhangen (bijvoorbeeld dezelfde partijen of hetzelfde huurcontract) worden samen behandeld, op één zitting. Vul hieronder het zaaknummer van de andere zaak in.',
           ja: 'Gevoegd behandelen met zaak {gevoegdZaak}' },
         { id: 'gevoegdZaak', vraag: 'Zaaknummer andere zaak', type: 'tekst', toonAls: { gevoegd: 'ja' } },
@@ -1094,7 +1095,7 @@ const FORMULIER = {
           actie: 'Tweede schriftelijke ronde: {waarde}' },
         { id: 'atRonde', vraag: 'Extra AT-opdrachten?', type: 'janee',
           ja: 'Rolbeslissing voorleggen aan JJM (extra AT-opdrachten)' },
-        { id: 'mondelingNa', vraag: 'Mondelinge behandeling na de tweede schriftelijke ronde?', type: 'janee',
+        { id: 'mondelingNa', vraag: 'Mondelinge behandeling na de tweede schriftelijke ronde?', type: 'janee', uitvoer: 'planning',
           ja: 'Na de tweede schriftelijke ronde een mondelinge behandeling plannen:' },
       ],
     },
@@ -1102,16 +1103,16 @@ const FORMULIER = {
       titel: 'Mondelinge behandeling',
       toonAls: [{ mondeling: 'ja' }, { mondelingNa: 'ja' }],
       vragen: [
-        { id: 'spoed', vraag: 'Spoedeisend?', type: 'janee',
+        { id: 'spoed', vraag: 'Spoedeisend?', type: 'janee', uitvoer: 'planning',
           info: 'Spoedeisend zijn zaken die ernstige gevolgen kunnen hebben als ze niet met voorrang worden behandeld, zoals een loonvordering of een ontruiming. Een onbetaalde rekening is dat meestal niet.',
           ja: 'Plannen tussen 4 en 8 weken na beraad (spoedeisend)',
           nee: 'Plannen na 9 weken na beraad' },
-        { id: 'zittingstijd', vraag: 'Ingeschatte zittingstijd', type: 'keuze', standaard: '45 min',
+        { id: 'zittingstijd', vraag: 'Ingeschatte zittingstijd', type: 'keuze', uitvoer: 'planning', standaard: '45 min',
           opties: ['30 min', '45 min', '60 min', '75 min', '90 min', 'anders'],
           actie: 'Zittingstijd inplannen: {waarde}',
           acties: { anders: 'Zittingstijd inplannen: {zittingstijdMinuten} min' } },
         { id: 'zittingstijdMinuten', vraag: 'Zittingstijd (minuten)', type: 'getal', toonAls: { zittingstijd: 'anders' } },
-        { id: 'descente', vraag: 'Descente?', type: 'janee',
+        { id: 'descente', vraag: 'Descente?', type: 'janee', uitvoer: 'planning',
           info: 'Descente (plaatsopneming): de rechter gaat zelf ter plaatse kijken, bijvoorbeeld in een huurwoning met gebreken of bij een erfgrens. De zitting vindt dan (deels) op die plek plaats. Vul het adres in; de griffie regelt vervoer.',
           ja: 'Descente op {descenteAdres}: auto regelen' },
         { id: 'descenteAdres', vraag: 'Adres', type: 'tekst', toonAls: { descente: 'ja' } },
@@ -1141,11 +1142,11 @@ const FORMULIER = {
         { id: 'risico', vraag: 'Risicozitting?', type: 'janee',
           info: 'Risicozitting: er zijn aanwijzingen dat iemand op de zitting agressief of bedreigend kan worden, bijvoorbeeld door dreigende taal in de stukken, eerdere incidenten of een ontruimingszaak met veel emotie. Bij ja worden de balie en de parketpolitie gewaarschuwd, zodat zij extra kunnen letten op de veiligheid.',
           ja: 'Balie en parketpolitie op de hoogte brengen (risicozitting)' },
-        { id: 'zaal', vraag: 'Grotere zaal nodig?', type: 'janee',
+        { id: 'zaal', vraag: 'Grotere zaal nodig?', type: 'janee', uitvoer: 'planning',
           info: 'Kies ja als er meer mensen komen dan in een gewone kantonzaal passen, bijvoorbeeld bij veel partijen, getuigen of deskundigen, een tolk, of belangstelling van publiek of pers. Vul hieronder de gewenste zaal in.',
           ja: 'Grotere zaal reserveren: {zaalNaam}' },
         { id: 'zaalNaam', vraag: 'Zaal', type: 'tekst', toonAls: { zaal: 'ja' } },
-        { id: 'griffier', vraag: 'Griffier', type: 'meerkeuze', uitleg: 'Meer dan één aanvinken kan',
+        { id: 'griffier', vraag: 'Griffier', type: 'meerkeuze', uitvoer: 'planning', uitleg: 'Meer dan één aanvinken kan',
           opties: ['junior (alleen PV)', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'],
           actie: 'Griffier: {waarde}' },
       ],
@@ -1393,8 +1394,9 @@ function scVul(sjabloon, eigenId) {
 // =====================================================================
 // UITVOER — platte tekst voor Joris
 // =====================================================================
+const SC_VAKJE = '\u2610 ';   // ☐ vóór elke actie, zodat de griffie hem kan afvinken
 function scBouwTekst() {
-  const kop = [], acties = [], opmerkingen = [];
+  const kop = [], acties = [], planning = [], opmerkingen = [];
   for (const v of alleVragen) {
     const w = scAntwoord(v.id);
     if (scLeeg(w)) continue;
@@ -1405,10 +1407,13 @@ function scBouwTekst() {
     const sjabloon = v.type === 'janee' ? v[w] : (v.acties && v.acties[w]) || v.actie;
     if (!sjabloon) continue;
     const regel = scVul(sjabloon, v.id).replace(/\n/g, '\n  ');
-    (v.uitvoer === 'opmerking' ? opmerkingen : acties).push('- ' + regel);
+    if (v.uitvoer === 'opmerking') opmerkingen.push('- ' + regel);
+    else (v.uitvoer === 'planning' ? planning : acties).push(SC_VAKJE + regel);
   }
   const regels = [FORMULIER.titel.toUpperCase(), ...kop, '', 'ACTIES GRIFFIE'];
-  regels.push(...(acties.length ? acties : ['- Geen acties']));
+  regels.push(...(acties.length ? acties : ['Geen acties']));
+  regels.push('', 'ACTIES PLANNING');
+  regels.push(...(planning.length ? planning : ['Geen acties']));
   if (opmerkingen.length) regels.push('', 'BIJZONDERHEDEN', ...opmerkingen);
   return regels.join('\n');
 }
@@ -2959,7 +2964,13 @@ function pdfMaak() {
     stukken.push(rest);
     for (const s of stukken) {
       ruimte(mh);
-      if (s) tekst(s, x0 + 4, y - 9, 'mono', mono, PDF_KLEUR.tekst);
+      if (s.startsWith(SC_VAKJE)) {
+        // Vakje (☐ zit niet in de PDF-tekenset): vierkantje ter grootte van een letter
+        ops.push(kleur(PDF_KLEUR.tekst) + ' RG 0.6 w ' + (x0 + 4.5).toFixed(2) + ' ' + (y - 9.6).toFixed(2) + ' 6.6 6.6 re S');
+        tekst(s.slice(SC_VAKJE.length), x0 + 4 + 2 * 0.6 * mono, y - 9, 'mono', mono, PDF_KLEUR.tekst);
+      } else if (s) {
+        tekst(s, x0 + 4, y - 9, 'mono', mono, PDF_KLEUR.tekst);
+      }
       y -= mh;
     }
   }
