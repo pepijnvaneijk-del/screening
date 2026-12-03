@@ -861,7 +861,7 @@
       <p>De beheerder verdeelt de zaken van een ronde over de screeners. Voor elke ronde staat er een map in de teammap, bijvoorbeeld <em>Screening 2026 week 46</em>. Daarin staan de verdeling en alle opgeslagen formulieren van die ronde.</p>
       <ol>
         <li><strong>Kies de map.</strong> Klik bovenaan het formulier op <span class="ui">Map van de ronde kiezen</span> en kies de map van deze ronde in de teammap. Doe dit elke keer dat je het formulier opent. Edge vraagt of het formulier die map mag gebruiken en er bestanden in mag opslaan. Geef daarvoor toestemming.</li>
-        <li><strong>Kies je naam</strong> bij <span class="ui">Zaken voor</span>. Je ziet dan alleen de zaken die aan jou zijn toegewezen. Bovenaan staat hoe ver je bent, bijvoorbeeld <span class="ui">Jouw zaken: 3 van 9 klaar</span>.</li>
+        <li><strong>Kies je naam</strong> bovenaan bij <span class="ui">Screener</span> (als dat nog niet is gedaan). Je ziet dan alleen de zaken die aan jou zijn toegewezen. Bovenaan staat hoe ver je bent, bijvoorbeeld <span class="ui">Jouw zaken: 3 van 9 klaar</span>.</li>
         <li><strong>Klik op een zaak.</strong> Zaaknummer, rolnummer en rechter worden ingevuld. Een zaak met een groen vinkje ✓ is al klaar: daarvan staat het formulier al in de map.</li>
         <li><strong>Sla het formulier op</strong> met <span class="ui">Formulier opslaan als PDF</span>. Het gaat meteen in de map van de ronde. Je hoeft geen map te kiezen.</li>
         <li><strong>Klik op <span class="ui">Volgende zaak</span>.</strong> Je volgende zaak uit je lijst staat dan al klaar.</li>
@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.16';
+const SCREENING_VERSIE = '2026.12.17';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1770,27 +1770,8 @@ function zlRenderKiezer() {
     div.appendChild(kop);
   }
   if (verdeling) {
+    // Welke zaken je ziet, hangt af van het veld Screener hierboven.
     const kop = uEl('div', { class: 'eigen-kop' });
-    const l = uEl('label', { for: 'zl-ik' }, 'Zaken voor');
-    const s = uEl('select', { id: 'zl-ik' });
-    s.appendChild(uEl('option', { value: '' }, '— kies je naam —'));
-    const gezien = new Set();
-    for (const z of zaken) {
-      if (!z.screener || gezien.has(z.screener.toLowerCase())) continue;
-      gezien.add(z.screener.toLowerCase());
-      s.appendChild(uEl('option', { value: z.screener }, z.screener));
-    }
-    s.addEventListener('change', () => {
-      antwoorden.screener = s.value;
-      lsZet(LS_SCREENER, s.value);
-      zlToonAlle = false;
-      scRenderFormulier();
-      scBijwerken();
-      const terug = document.getElementById('zl-ik');
-      if (terug) terug.focus();
-    });
-    l.appendChild(s);
-    kop.appendChild(l);
     kop.appendChild(uEl('span', { class: 'zl-teller', id: 'zl-teller' }));
     div.appendChild(kop);
     div.appendChild(uEl('ul', { class: 'zaak-lijst', id: 'zl-lijst', 'aria-label': 'Zaken in de verdeling' }));
@@ -1874,14 +1855,6 @@ function zlRenderStatus() {
 
 function zlRenderLijst(lijst, zaken, huidig) {
   const ik = String(antwoorden.screener || '').trim();
-  const kiezer = document.getElementById('zl-ik');
-  if (kiezer) {
-    // Het Screener-veld hieronder en "Zaken voor" zijn hetzelfde antwoord.
-    kiezer.querySelectorAll('option[data-tijdelijk]').forEach(o => o.remove());
-    let optie = [...kiezer.options].find(o => o.value && zlZelfde(o.value, ik));
-    if (!optie && ik) { optie = uEl('option', { value: ik, 'data-tijdelijk': '' }, ik); kiezer.appendChild(optie); }
-    kiezer.value = optie ? optie.value : '';
-  }
   const eigen = ik ? zaken.filter(z => zlZelfde(z.screener, ik)) : [];
   const toon = zlToonAlle ? zaken : eigen;
   const focusOp = lijst.contains(document.activeElement) ? document.activeElement.dataset.sleutel : null;
@@ -1906,7 +1879,7 @@ function zlRenderLijst(lijst, zaken, huidig) {
   }
   if (!toon.length) {
     lijst.appendChild(uEl('li', { class: 'hint' }, ik ? 'Er zijn in deze verdeling geen zaken aan jou toegewezen.'
-      : 'Kies hierboven je naam; dan zie je jouw zaken.'));
+      : 'Kies hierboven bij Screener je naam; dan zie je jouw zaken.'));
   }
   if (focusOp) {
     const terug = [...lijst.querySelectorAll('.zaak-rij')].find(b => b.dataset.sleutel === focusOp);
@@ -1957,7 +1930,7 @@ async function rdKiesMap() {
   zlToonAlle = false;
   zlBevestigd = new Set();
   await rdVernieuw(true);
-  const doel = document.getElementById('zl-ik') || document.getElementById('rd-ander');
+  const doel = document.querySelector('[data-vraag="screener"] select, [data-vraag="screener"] input') || document.getElementById('rd-ander');
   if (doel) doel.focus({ preventScroll: true });
 }
 
@@ -2336,12 +2309,24 @@ function scRenderFormulier() {
   FORMULIER.blokken.forEach((blok, bi) => {
     const sec = uEl('section', { class: 'blok', 'data-blok': bi });
     sec.appendChild(uEl('h2', { class: 'blok-titel' }, blok.titel));
+    // Eerste blok: eerst de screener (één keer per sessie, bepaalt ook welke zaken je ziet),
+    // dan de zaakkiezer, dan de rest. In de uitvoer blijft de volgorde van FORMULIER.
+    const eerst = bi === 0 ? blok.vragen.filter(v => v.id === 'screener') : [];
+    for (const v of eerst) sec.appendChild(scRenderVraag(v));
     if (bi === 0) sec.appendChild(zlRenderKiezer());
-    for (const v of blok.vragen) sec.appendChild(scRenderVraag(v));
+    for (const v of blok.vragen) if (!eerst.includes(v)) sec.appendChild(scRenderVraag(v));
     form.appendChild(sec);
   });
 }
 
+// Keuzes voor een naamveld: de namenlijst, en bij Screener ook de screeners uit de verdeling.
+function scNaamOpties(v) {
+  const opties = (namen[v.lijst] || []).slice();
+  if (v.lijst === 'screeners') {
+    for (const z of zlZaken()) if (z.screener && !opties.some(n => zlZelfde(n, z.screener))) opties.push(z.screener);
+  }
+  return opties;
+}
 function scRenderVraag(v) {
   const rij = uEl('div', { class: 'vraag' + (v.toonAls ? ' sub' : '') + (v.meerregels ? ' breed' : ''), 'data-vraag': v.id });
   const tekst = uEl('div', { class: 'vraag-tekst' });
@@ -2406,10 +2391,10 @@ function scRenderVraag(v) {
       seg.appendChild(l);
     }
     invoer.appendChild(seg);
-  } else if (v.type === 'naam' && namen[v.lijst] && namen[v.lijst].length) {
+  } else if (v.type === 'naam' && scNaamOpties(v).length) {
     const s = uEl('select', { name: v.id, 'aria-labelledby': labelId });
     s.appendChild(uEl('option', { value: '' }, '— kies —'));
-    const opties = namen[v.lijst].slice();
+    const opties = scNaamOpties(v);
     const w = antwoorden[v.id] || '';
     // 'Anders…': zelf een naam typen (bijv. een rechter die niet in de lijst staat). Een naam uit de
     // zakenlijst die niet in de lijst staat, komt dan ook in dat vak.
@@ -2430,6 +2415,7 @@ function scRenderVraag(v) {
         const was = scAnders.delete(v.id);
         antwoorden[v.id] = s.value;
         if (v.onthouden) lsZet(LS_SCREENER, s.value);
+        if (v.id === 'screener') zlToonAlle = false;
         if (was) scRenderFormulier();
       }
       scBijwerken();
@@ -2620,7 +2606,14 @@ function scLeegmaken() {
   const vorigeSleutels = scZaakSleutels();
   scVorige = { antwoorden: { ...antwoorden }, kopie: scKopieMomentopname, pdf: scPdfMomentopname, pdfNaam: scPdfNaam,
     standaard: scStandaardMomentopname, eigenPdfs: scEigenPdfs, bevestigd: zlBevestigd };
+  const screener = antwoorden.screener, screenerAnders = scAnders.has('screener');
   scStandaard();
+  // De screener blijft de hele sessie dezelfde, ook als die zelf is getypt (Anders…).
+  if (!scLeeg(screener)) {
+    antwoorden.screener = screener;
+    if (screenerAnders) scAnders.add('screener');
+    scStandaardMomentopname = scMomentopname();
+  }
   scKopieMomentopname = null;
   scPdfNaam = '';
   scEigenPdfs = new Set();
@@ -3066,7 +3059,7 @@ const RL_STAPPEN = [
   { titel: 'Belangrijk: je gegevens blijven op deze computer', privacy: true,
     tekst: '<p>Alles wat je invult, blijft alleen in deze browser. Er wordt niets verstuurd of centraal opgeslagen.</p><ul><li><strong>Collega\'s kunnen je screening niet inzien.</strong></li><li><strong>Sluit of ververs je de pagina, dan is de screening weg.</strong></li></ul><p>Sla daarom bij elke zaak de <strong>PDF</strong> op, op de plek die in jullie team is afgesproken. De PDF is het enige blijvende verslag.</p>' },
   { titel: 'Kies de zaak', doel: '[data-blok="0"]', view: 'screening',
-    tekst: '<p>Werk je met een screeningsronde? Klik dan bovenaan op <strong>Map van de ronde kiezen</strong>, kies je naam en klik op je zaak. De rest wordt ingevuld.</p><p>Anders vul je zaaknummer, rolnummer en screener zelf in, en de rechter als die al bekend is.</p>' },
+    tekst: '<p>Kies eerst bovenaan bij <strong>Screener</strong> je naam. Dat hoeft maar één keer: je naam blijft staan als je aan de volgende zaak begint.</p><p>Werk je met een screeningsronde? Klik dan op <strong>Map van de ronde kiezen</strong> en klik op je zaak. De rest wordt ingevuld. Anders vul je zaaknummer en rolnummer zelf in, en de rechter als die al bekend is.</p>' },
   { titel: 'Beantwoord de vragen', doel: '[data-blok="1"]', view: 'screening',
     tekst: '<p>Vervolgvragen verschijnen vanzelf. Een magenta stip betekent dat een vraag nog open staat. Een <strong>i</strong>-knopje geeft uitleg.</p><p>Is alleen een paar dingen bijzonder? Dan zet één knop bij de actielijst de overige ja/nee-vragen op Nee.</p>' },
   { titel: 'De actielijst groeit mee', doel: '.uitvoer', view: 'screening',
@@ -3199,7 +3192,7 @@ function spiekBouw() {
     : location.href.split('#')[0];
   af.appendChild(el('p', 'afdruk-meta', 'Open het formulier via ' + adres));
   const stappen = [
-    ['Kies de zaak: klik bovenaan op ', knopje('Map van de ronde kiezen'), ', kies je naam en klik op je zaak. Geen ronde? Typ het rolnummer of vul zaaknummer en rolnummer zelf in.'],
+    ['Kies bovenaan je naam bij Screener (één keer). Kies de zaak: klik op ', knopje('Map van de ronde kiezen'), ' en klik op je zaak. Geen ronde? Vul zaaknummer en rolnummer zelf in.'],
     ['Beantwoord de vragen. Alleen wat bijzonder is? Klik dan op ', knopje('Overige ja/nee-vragen op Nee zetten'), '.'],
     ['Klik op ', knopje('Kopieer actielijst voor Joris'), ' en plak de lijst in Joris met Ctrl+V.'],
     ['Klik op ', knopje('Formulier opslaan als PDF'), '. Met de map van de ronde gaat het formulier daar meteen in; anders kies je zelf de map. De naam staat al klaar.'],
