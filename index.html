@@ -737,7 +737,7 @@
       <details class="beheer" id="nm-beheer">
         <summary>Namenlijst beheren (alleen voor de beheerder)</summary>
         <div class="beheer-inhoud">
-          <p class="hint">Hier past de beheerder de namenlijst aan. Er verandert pas iets als je op <span class="ui">Namenlijst opslaan</span> klikt en het bestand <strong>namen.txt</strong> opslaat in de teammap, naast screening.html. Collega's zien de nieuwe namen de volgende keer dat ze het formulier openen.</p>
+          <p class="hint">Hier past de beheerder de namenlijst aan. Er verandert pas iets als je op <span class="ui">Namenlijst opslaan</span> klikt en het bestand <strong>screening-lijsten.txt</strong> opslaat in de teammap, naast screening.html. Collega's zien de nieuwe namen de volgende keer dat ze het formulier openen.</p>
           <label class="beheer-veld">Beheerder<input type="text" id="nm-beheerder" placeholder="Jouw naam"></label>
           <label class="beheer-veld">Mailadres voor vragen en ideeën<input type="text" id="nm-feedback" inputmode="email" autocomplete="off" placeholder="bijv. naam@organisatie.nl"></label>
           <p class="hint">Vul je hier een mailadres in, dan verschijnt rechtsboven in het formulier de knop <span class="ui">Vraag of idee?</span>. Leeg laten: geen knop.</p>
@@ -902,7 +902,7 @@
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
       <p>Hoort een zaak bij een rechter of screener die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf. Bij <span class="ui">Screener</span> kan dat ook, en bij <span class="ui">Welke specialisatie?</span> (de lijst met specialisaties houdt de beheerder ook bij).</p>
-      <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>namen.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>namen.js</strong>, dan mag dat weg.</p>
+      <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>screening-lijsten.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>screening-lijsten.txt</strong> of <strong>namen.js</strong>, dan mag dat weg.</p>
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
         <li>Maak in de teammap een map voor de ronde, bijvoorbeeld <em>Screening 2026 week 46</em>. Zet het jaar vooraan en gebruik twee cijfers voor de week (week 06), dan staan de mappen op volgorde.</li>
@@ -966,15 +966,17 @@
 <!-- Namenlijst van rechters en screeners: staat naast dit bestand in de teammap en wordt
      door de beheerder bijgehouden (Instellingen → Namenlijst beheren). Ontbreekt hij, dan
      werkt het formulier met vrije tekstvelden. -->
-<!-- Namenlijst uit de teammap. namen.txt is de huidige vorm; namen.js wordt nog gelezen voor oudere teammappen
-     (staan ze er allebei, dan telt namen.txt). Ontbreekt een bestand, dan gebeurt er niets. -->
+<!-- Namenlijst uit de teammap: screening-lijsten.txt. De oudere namen namen.js en namen.txt worden nog
+     gelezen; staan er meer, dan telt de nieuwste vorm (de laatste hieronder). Ontbreekt een bestand,
+     dan gebeurt er niets. -->
 <script src="namen.js"></script>
 <script src="namen.txt"></script>
+<script src="screening-lijsten.txt"></script>
 <script>
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.22';
+const SCREENING_VERSIE = '2026.12.23';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1202,10 +1204,10 @@ function lsZet(sleutel, waarde) {
   try { localStorage.setItem(sleutel, JSON.stringify(waarde)); } catch (e) { /* opslag geblokkeerd: werkt dan alleen deze sessie */ }
 }
 
-// Namenlijst: staat in namen.txt (vroeger namen.js) naast dit formulier en wordt door de beheerder bijgehouden.
+// Namenlijst: staat in screening-lijsten.txt (vroeger namen.txt / namen.js) naast dit formulier en wordt door de beheerder bijgehouden.
 // Collega's kunnen hem alleen inzien; wijzigen kan alleen via "Namenlijst beheren".
 let namen = { rechters: [], screeners: [], specialisaties: [] };
-let nmInfo = null;   // { beheerder, bijgewerkt } uit namen.txt, of null als er geen lijst is
+let nmInfo = null;   // { beheerder, bijgewerkt } uit screening-lijsten.txt, of null als er geen lijst is
 function nmSchoon(lijst) {
   if (!Array.isArray(lijst)) return [];
   const gezien = new Set();
@@ -1241,7 +1243,7 @@ function nmLaad() {
     feedback: /^[^\s@]+@[^\s@]+$/.test(String(n.feedback || '').trim()) ? String(n.feedback).trim() : '' };
 }
 
-// Knop "Vraag of idee?": opent een nieuwe e-mail aan het adres uit namen.txt, met het versienummer.
+// Knop "Vraag of idee?": opent een nieuwe e-mail aan het adres uit screening-lijsten.txt, met het versienummer.
 // Zonder adres blijft de knop verborgen. Er gaan nooit zaakgegevens mee.
 function nmRenderFeedback() {
   const knop = document.getElementById('knop-feedback');
@@ -1288,7 +1290,7 @@ function nmBestandInhoud(data) {
     'window.SCREENING_NAMEN = ' + JSON.stringify(data, null, 2) + ';\n';
 }
 
-// Slaat namen.txt op via een "Opslaan als"-venster (of als download) en gebruikt de nieuwe lijst meteen.
+// Slaat screening-lijsten.txt op via een "Opslaan als"-venster (of als download) en gebruikt de nieuwe lijst meteen.
 async function nmOpslaan() {
   const data = {
     soort: 'griffie-screening-namen', versie: 1,
@@ -1306,14 +1308,14 @@ async function nmOpslaan() {
   if (typeof window.showSaveFilePicker === 'function') {
     let handle = null;
     try {
-      handle = await window.showSaveFilePicker({ id: 'screening-namen', suggestedName: 'namen.txt',
+      handle = await window.showSaveFilePicker({ id: 'screening-namen', suggestedName: 'screening-lijsten.txt',
         types: [{ description: 'Namenlijst screeningsformulier', accept: { 'text/plain': ['.txt'] } }] });
     } catch (e) {
       if (e.name === 'AbortError') return;   // venster geannuleerd: niets opgeslagen
     }
     if (handle) {
       // Edge/Chrome schrijven eerst een tijdelijk bestand en controleren dat bij het afsluiten. De
-      // beveiliging (SmartScreen/Safe Browsing) kan dat tegenhouden (gebeurde bij namen.js, daarom nu
+      // beveiliging (SmartScreen/Safe Browsing) kan dat tegenhouden (gebeurde bij namen.js, daarom
       // .txt); het tijdelijke bestand verdwijnt dan weer. Val in dat geval terug op downloaden.
       try {
         const w = await handle.createWritable();
@@ -1324,11 +1326,11 @@ async function nmOpslaan() {
     }
   }
   if (!waar) {
-    const a = uEl('a', { href: URL.createObjectURL(new Blob([inhoud], { type: 'text/plain' })), download: 'namen.txt' });
+    const a = uEl('a', { href: URL.createObjectURL(new Blob([inhoud], { type: 'text/plain' })), download: 'screening-lijsten.txt' });
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
-    waar = 'namen.txt in je map Downloads';
+    waar = 'screening-lijsten.txt in je map Downloads';
   }
   window.SCREENING_NAMEN = data;
   nmLaad();
@@ -1339,8 +1341,8 @@ async function nmOpslaan() {
   if (vdTabel) vdRender();
   if (geblokkeerd) {
     nmMelding('De browser liet het opslaan in die map niet toe. ' +
-      'Het bestand namen.txt is daarom gedownload naar je map Downloads. Vraagt de browser of je het bestand wilt behouden, kies dan Behouden. ' +
-      'Zet namen.txt daarna zelf in de teammap naast screening.html en vervang het oude bestand.', 'fout');
+      'Het bestand screening-lijsten.txt is daarom gedownload naar je map Downloads. Vraagt de browser of je het bestand wilt behouden, kies dan Behouden. ' +
+      'Zet screening-lijsten.txt daarna zelf in de teammap naast screening.html en vervang het oude bestand.', 'fout');
     return;
   }
   nmMelding('Opgeslagen als ' + waar + '. Staat het bestand nog niet in de teammap naast screening.html, zet het daar dan neer. ' +
