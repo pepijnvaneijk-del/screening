@@ -725,13 +725,14 @@
   </section>
 
   <section class="blok" id="nm-blok">
-    <h2 class="blok-titel">Rechters en screeners</h2>
+    <h2 class="blok-titel">Rechters, screeners en specialisaties</h2>
     <div class="blok-inhoud">
-      <p>Deze namen verschijnen in het formulier als keuzelijst.</p>
+      <p>Deze namen en specialisaties verschijnen in het formulier als keuzelijst. Staat iets er niet bij, dan kies je in het formulier <span class="ui">Anders…</span> en typ je het zelf.</p>
       <p class="hint" id="nm-status"></p>
       <div class="namen-inzage">
         <div><h3>Rechters</h3><ul id="nm-lijst-rechters"></ul></div>
         <div><h3>Screeners</h3><ul id="nm-lijst-screeners"></ul></div>
+        <div><h3>Specialisaties</h3><ul id="nm-lijst-specialisaties"></ul></div>
       </div>
       <details class="beheer" id="nm-beheer">
         <summary>Namenlijst beheren (alleen voor de beheerder)</summary>
@@ -743,6 +744,7 @@
           <div class="namen">
             <label>Rechters (één per regel)<textarea id="nm-rechters" spellcheck="false"></textarea></label>
             <label>Screeners (één per regel)<textarea id="nm-screeners" spellcheck="false"></textarea></label>
+            <label>Specialisaties (één per regel)<textarea id="nm-specialisaties" spellcheck="false"></textarea></label>
           </div>
           <div class="knoprij">
             <button type="button" class="knop knop-primair" id="nm-opslaan">Namenlijst opslaan</button>
@@ -896,10 +898,10 @@
     <div class="blok-inhoud">
       <h3>Zakenlijst importeren</h3>
       <p>Maak in IRIS een uitdraai van de zakenlijst als CSV-bestand en kies dat bestand bij <span class="ui">Instellingen</span>. Het formulier herkent de kolommen voor zaaknummer, rolnummer, rechter, eiser en gedaagde aan hun naam. Klopt een kolom niet, kies dan zelf de juiste kolom. De zakenlijst blijft alleen staan tot je de pagina sluit.</p>
-      <h3>Rechters en screeners</h3>
+      <h3>Rechters, screeners en specialisaties</h3>
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
-      <p>Hoort een zaak bij een rechter of screener die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf. Bij <span class="ui">Screener</span> kan dat ook.</p>
+      <p>Hoort een zaak bij een rechter of screener die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf. Bij <span class="ui">Screener</span> kan dat ook, en bij <span class="ui">Welke specialisatie?</span> (de lijst met specialisaties houdt de beheerder ook bij).</p>
       <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>namen.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>namen.js</strong>, dan mag dat weg.</p>
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
@@ -972,7 +974,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.20';
+const SCREENING_VERSIE = '2026.12.22';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -984,8 +986,10 @@ const SCREENING_VERSIE = '2026.12.20';
 //   type     'janee' | 'keuze' | 'meerkeuze' | 'tekst' | 'getal' | 'datum' | 'naam'
 //            ('meerkeuze' = aanvinken, meer dan één antwoord mogelijk; {waarde} wordt dan bijv.
 //            'juridisch in opleiding, juridisch')
-//   lijst    (bij 'naam') 'rechters' of 'screeners': keuzelijst uit Instellingen
-//   anders   (bij 'naam') true = keuze 'Anders…' in de lijst, met een vak om zelf een naam te typen
+//   lijst    (bij 'naam' en 'meerkeuze') 'rechters', 'screeners' of 'specialisaties': keuzes uit
+//            de namenlijst in Instellingen (in plaats van 'opties'). Lege lijst: vrij tekstveld.
+//   anders   (bij 'naam' en 'meerkeuze') true = keuze 'Anders…', met een vak om zelf iets te typen
+//   andersHint  (bij anders, optioneel) grijze voorbeeldtekst in dat vak
 //   onthouden   true = laatst gekozen waarde wordt op deze computer onthouden
 //   opties   (bij 'keuze' en 'meerkeuze') de keuzemogelijkheden (zonder komma's)
 //   uitleg   (optioneel) kleine toelichting onder de vraag
@@ -1071,7 +1075,8 @@ const FORMULIER = {
           ja: 'Voor vonnis voorleggen aan JJM (ambtshalve verwijzen)' },
         { id: 'specialisatie', vraag: 'Specifieke specialisatie vereist?', type: 'janee', uitvoer: 'planning',
           ja: 'Specifieke specialisatie vereist: {specialisatieTekst}' },
-        { id: 'specialisatieTekst', vraag: 'Welke specialisatie?', type: 'tekst', toonAls: { specialisatie: 'ja' } },
+        { id: 'specialisatieTekst', vraag: 'Welke specialisatie?', type: 'meerkeuze', lijst: 'specialisaties', anders: true,
+          uitleg: 'Meer dan één aanvinken kan', andersHint: 'Typ de specialisatie', toonAls: { specialisatie: 'ja' } },
         { id: 'pilot', vraag: 'Geschikt voor de pilot regiegesprek?', type: 'janee',
           info: 'Het gaat om de pilot regiegesprek. Of een zaak daarvoor geschikt is, beslis je zelf als screener. Het standaard vervolg is dan een tweede schriftelijke ronde. Kies je Ja, dan wordt Mondelinge behandeling daarom vanzelf op Nee gezet. Dat kun je zo nodig weer aanpassen.',
           ja: 'Geschikt voor de pilot regiegesprek: brieven pilot aan partijen versturen', zetOok: { ja: { mondeling: 'nee' } } },
@@ -1199,7 +1204,7 @@ function lsZet(sleutel, waarde) {
 
 // Namenlijst: staat in namen.txt (vroeger namen.js) naast dit formulier en wordt door de beheerder bijgehouden.
 // Collega's kunnen hem alleen inzien; wijzigen kan alleen via "Namenlijst beheren".
-let namen = { rechters: [], screeners: [] };
+let namen = { rechters: [], screeners: [], specialisaties: [] };
 let nmInfo = null;   // { beheerder, bijgewerkt } uit namen.txt, of null als er geen lijst is
 function nmSchoon(lijst) {
   if (!Array.isArray(lijst)) return [];
@@ -1231,7 +1236,7 @@ function nmZoekNaam(tekst, lijst) {
 function nmLaad() {
   const n = window.SCREENING_NAMEN;
   if (!n || n.soort !== 'griffie-screening-namen') { nmInfo = null; return; }
-  namen = { rechters: nmSchoon(n.rechters), screeners: nmSchoon(n.screeners) };
+  namen = { rechters: nmSchoon(n.rechters), screeners: nmSchoon(n.screeners), specialisaties: nmSchoon(n.specialisaties) };
   nmInfo = { beheerder: String(n.beheerder || '').trim(), bijgewerkt: String(n.bijgewerkt || ''),
     feedback: /^[^\s@]+@[^\s@]+$/.test(String(n.feedback || '').trim()) ? String(n.feedback).trim() : '' };
 }
@@ -1256,7 +1261,7 @@ function nmRender() {
     ? 'Deze lijst wordt beheerd door ' + wie + (nmInfo.bijgewerkt ? ' (bijgewerkt op ' + uDatumNL(nmInfo.bijgewerkt) + ')' : '') +
       '. Klopt er iets niet of mist er een naam? Laat het ' + wie + ' weten.'
     : 'Er is geen namenlijst gevonden. Rechter en screener vul je dan zelf in.';
-  for (const soort of ['rechters', 'screeners']) {
+  for (const soort of ['rechters', 'screeners', 'specialisaties']) {
     const ul = document.getElementById('nm-lijst-' + soort);
     ul.innerHTML = '';
     (namen[soort].length ? namen[soort] : ['–']).forEach(n => ul.appendChild(uEl('li', null, n)));
@@ -1268,6 +1273,7 @@ function nmVulBeheer() {
   document.getElementById('nm-feedback').value = nmInfo ? nmInfo.feedback : '';
   document.getElementById('nm-rechters').value = namen.rechters.join('\n');
   document.getElementById('nm-screeners').value = namen.screeners.join('\n');
+  document.getElementById('nm-specialisaties').value = namen.specialisaties.join('\n');
 }
 
 function nmMelding(tekst, soort) {
@@ -1291,6 +1297,7 @@ async function nmOpslaan() {
     feedback: document.getElementById('nm-feedback').value.trim(),
     rechters: nmUitTekst(document.getElementById('nm-rechters').value),
     screeners: nmUitTekst(document.getElementById('nm-screeners').value),
+    specialisaties: nmUitTekst(document.getElementById('nm-specialisaties').value),
   };
   if (!data.rechters.length && !data.screeners.length) { nmMelding('Vul minstens één naam in.', 'fout'); return; }
   if (data.feedback && !/^[^\s@]+@[^\s@]+$/.test(data.feedback)) { nmMelding('Het mailadres klopt niet. Controleer het of laat het veld leeg.', 'fout'); return; }
@@ -2322,6 +2329,8 @@ function scRenderFormulier() {
   });
 }
 
+// Keuzes voor een aanvinkvraag: uit de namenlijst (lijst) of vast (opties).
+function scKeuzeOpties(v) { return v.lijst ? scNaamOpties(v) : v.opties; }
 // Keuzes voor een naamveld: de namenlijst, en bij Screener ook de screeners uit de verdeling.
 function scNaamOpties(v) {
   const opties = (namen[v.lijst] || []).slice();
@@ -2376,24 +2385,51 @@ function scRenderVraag(v) {
       seg.appendChild(l);
     }
     invoer.appendChild(seg);
-  } else if (v.type === 'meerkeuze') {
-    // Opgeslagen als tekst met komma's, in de volgorde van de opties.
+  } else if (v.type === 'meerkeuze' && scKeuzeOpties(v).length) {
+    // Opgeslagen als tekst met komma's: eerst de aangevinkte keuzes (in vaste volgorde), dan
+    // wat bij 'Anders…' is getypt.
+    const opties = scKeuzeOpties(v);
+    const delen = String(antwoorden[v.id] || '').split(', ').filter(Boolean);
+    const eigen = delen.filter(d => !opties.includes(d)).join(', ');
+    const andersAan = v.anders && (scAnders.has(v.id) || eigen !== '');
     const seg = uEl('div', { class: 'seg', role: 'group', 'aria-labelledby': labelId });
-    const gekozen = () => String(antwoorden[v.id] || '').split(', ').filter(Boolean);
-    for (const optie of v.opties) {
+    const vakjes = [];
+    let andersVak = null;
+    const bewaar = () => {
+      const vrij = andersVak ? andersVak.value.trim() : '';
+      antwoorden[v.id] = [...opties.filter((o, i) => vakjes[i].checked), ...(vrij ? [vrij] : [])].join(', ');
+      scBijwerken();
+    };
+    const vakje = (waarde, tekst, aan, bijWijzigen) => {
       const l = uEl('label');
-      const c = uEl('input', { type: 'checkbox', name: v.id, value: optie });
-      c.checked = gekozen().includes(optie);
-      c.addEventListener('change', () => {
-        const nu = gekozen();
-        antwoorden[v.id] = v.opties.filter(o => o === optie ? c.checked : nu.includes(o)).join(', ');
-        scBijwerken();
-      });
+      const c = uEl('input', { type: 'checkbox', name: v.id, value: waarde });
+      c.checked = aan;
+      c.addEventListener('change', () => bijWijzigen(c));
       l.appendChild(c);
-      l.appendChild(document.createTextNode(optie));
+      l.appendChild(document.createTextNode(tekst));
       seg.appendChild(l);
+      return c;
+    };
+    opties.forEach(o => vakjes.push(vakje(o, o, delen.includes(o), bewaar)));
+    if (v.anders) {
+      vakje(SC_ANDERS, 'Anders…', andersAan, c => {
+        if (c.checked) scAnders.add(v.id); else scAnders.delete(v.id);
+        if (!c.checked && andersVak) andersVak.value = '';
+        bewaar();
+        scRenderFormulier();
+        scBijwerken();
+        const vak = document.querySelector('[data-vraag="' + v.id + '"] input.anders-vak');
+        if (vak) vak.focus();
+      });
     }
     invoer.appendChild(seg);
+    if (andersAan) {
+      andersVak = uEl('input', { type: 'text', class: 'anders-vak', name: v.id + '-anders',
+        'aria-label': v.vraag + ': zelf invullen', placeholder: v.andersHint || 'Typ zelf' });
+      andersVak.value = eigen;
+      andersVak.addEventListener('input', bewaar);
+      invoer.appendChild(andersVak);
+    }
   } else if (v.type === 'naam' && scNaamOpties(v).length) {
     const s = uEl('select', { name: v.id, 'aria-labelledby': labelId });
     s.appendChild(uEl('option', { value: '' }, '— kies —'));
@@ -2426,7 +2462,7 @@ function scRenderVraag(v) {
     invoer.appendChild(s);
     if (anders) {
       const vak = uEl('input', { type: 'text', class: 'anders-vak', name: v.id + '-anders',
-        'aria-label': v.vraag + ': andere naam', placeholder: 'Typ de naam' });
+        'aria-label': v.vraag + ': zelf invullen', placeholder: v.andersHint || 'Typ de naam' });
       vak.value = w;
       vak.addEventListener('input', () => { antwoorden[v.id] = vak.value; scBijwerken(); });
       invoer.appendChild(vak);
