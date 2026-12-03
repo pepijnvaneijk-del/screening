@@ -51,6 +51,14 @@
   }
 
   /* === Header === */
+  .tabblad-balk {
+    position: sticky; top: 0; z-index: 50;
+    display: flex; gap: 10px; align-items: flex-start;
+    background: #FFF4D6; border-bottom: 2px solid #E0A100; color: #5C4300;
+    padding: 10px 28px; font-size: 15px;
+  }
+  .tabblad-balk[hidden] { display: none; }
+  @media (max-width: 900px) { .tabblad-balk { padding: 10px 16px; } }
   .app-header {
     background: var(--wit);
     border-bottom: 1px solid var(--lijn);
@@ -515,6 +523,9 @@
   .rl-knoppen .knop { font-size: 14px; padding: 8px 14px; }
   .rl-knoppen .knop-primair { flex: 0 0 auto; }
   @media (prefers-reduced-motion: reduce) { .rl-gat { transition: none; } }
+  .sk-uitleg { display: grid; gap: 8px; padding: 12px 16px; background: var(--petrol-50); border-radius: 8px; }
+  .sk-uitleg h3 { font-size: 16px; color: var(--indigo); margin-top: 4px; }
+  .sk-uitleg ol { padding-left: 22px; display: grid; gap: 4px; }
   .namen-inzage { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
   .namen-inzage h3 { font-size: 16px; color: var(--indigo); margin-bottom: 4px; }
   .namen-inzage ul { list-style: none; display: grid; gap: 2px; }
@@ -646,6 +657,10 @@
     <button type="button" class="app-nav-btn" data-view="handleiding">Handleiding</button>
   </div>
 </nav>
+<div class="tabblad-balk" id="tabblad-balk" role="alert" hidden>
+  <span aria-hidden="true">⚠</span>
+  <span id="tabblad-tekst"></span>
+</div>
 
 <main class="wrap" id="view-screening">
   <form id="formulier" autocomplete="off" onsubmit="return false"></form>
@@ -696,6 +711,31 @@
 </main>
 
 <main class="wrap-smal" id="view-instellingen" hidden>
+  <section class="blok" id="sk-blok">
+    <h2 class="blok-titel">Snelkoppeling op het bureaublad</h2>
+    <div class="blok-inhoud">
+      <p>Open het formulier voortaan met één klik vanaf je bureaublad. Het formulier kan de snelkoppeling niet zelf maken (dat mag een webpagina niet), maar het kost maar een paar tellen.</p>
+      <div class="knoprij">
+        <button type="button" class="knop knop-secundair" id="sk-knop" aria-expanded="false" aria-controls="sk-uitleg">Snelkoppeling maken</button>
+      </div>
+      <div class="sk-uitleg" id="sk-uitleg" hidden>
+        <p id="sk-plek"></p>
+        <h3>Manier 1: slepen vanuit de browser</h3>
+        <ol>
+          <li>Maak het browservenster wat kleiner, zodat je een stukje van het bureaublad ziet.</li>
+          <li>Klik bovenaan in de adresbalk op het kleine icoontje links van het adres, houd de muisknop ingedrukt en sleep het naar het bureaublad.</li>
+          <li>Laat los. Op het bureaublad staat nu een snelkoppeling naar het formulier.</li>
+        </ol>
+        <h3>Manier 2: via de Verkenner</h3>
+        <ol>
+          <li>Open in de Verkenner de map waar <strong>screening.html</strong> staat (zie hierboven).</li>
+          <li>Klik met de rechtermuisknop op <strong>screening.html</strong> en kies <span class="ui">Kopiëren naar</span> → <span class="ui">Bureaublad (snelkoppeling maken)</span>. In Windows 11 staat dat onder <span class="ui">Meer opties weergeven</span>.</li>
+        </ol>
+        <p class="hint">Kopieer het bestand zelf niet naar je bureaublad. Een kopie krijgt geen nieuwe versies en vindt de lijsten met namen en specialisaties niet.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="blok">
     <h2 class="blok-titel">Zakenlijst importeren</h2>
     <div class="blok-inhoud">
@@ -735,9 +775,9 @@
         <div><h3>Specialisaties</h3><ul id="nm-lijst-specialisaties"></ul></div>
       </div>
       <details class="beheer" id="nm-beheer">
-        <summary>Namenlijst beheren (alleen voor de beheerder)</summary>
+        <summary>Beheren (alleen voor de beheerder)</summary>
         <div class="beheer-inhoud">
-          <p class="hint">Hier past de beheerder de namenlijst aan. Er verandert pas iets als je op <span class="ui">Namenlijst opslaan</span> klikt en het bestand <strong>screening-lijsten.txt</strong> opslaat in de teammap, naast screening.html. Collega's zien de nieuwe namen de volgende keer dat ze het formulier openen.</p>
+          <p class="hint">Hier past de beheerder de rechters, screeners, specialisaties en het mailadres aan. Er verandert pas iets als je op <span class="ui">Opslaan</span> klikt en het bestand <strong>screening-lijsten.txt</strong> opslaat in de teammap, naast screening.html. Collega's zien de wijzigingen de volgende keer dat ze het formulier openen.</p>
           <label class="beheer-veld">Beheerder<input type="text" id="nm-beheerder" placeholder="Jouw naam"></label>
           <label class="beheer-veld">Mailadres voor vragen en ideeën<input type="text" id="nm-feedback" inputmode="email" autocomplete="off" placeholder="bijv. naam@organisatie.nl"></label>
           <p class="hint">Vul je hier een mailadres in, dan verschijnt rechtsboven in het formulier de knop <span class="ui">Vraag of idee?</span>. Leeg laten: geen knop.</p>
@@ -747,7 +787,7 @@
             <label>Specialisaties (één per regel)<textarea id="nm-specialisaties" spellcheck="false"></textarea></label>
           </div>
           <div class="knoprij">
-            <button type="button" class="knop knop-primair" id="nm-opslaan">Namenlijst opslaan</button>
+            <button type="button" class="knop knop-primair" id="nm-opslaan">Opslaan</button>
           </div>
         </div>
       </details>
@@ -902,7 +942,7 @@
       <p>Zet de namen onder elkaar, één per regel. Ze verschijnen dan als keuzelijst in het formulier.</p>
       <p>De keuzelijsten voor rechter en screener komen uit de namenlijst van het team. Die wordt bijgehouden door één beheerder. In <span class="ui">Instellingen</span> zie je wie dat is en welke namen erin staan. Mist er een naam, laat het de beheerder dan weten.</p>
       <p>Hoort een zaak bij een rechter of screener die niet in de lijst staat? Kies dan bij <span class="ui">Rechter</span> onderaan <span class="ui">Anders…</span> en typ de naam zelf. Bij <span class="ui">Screener</span> kan dat ook, en bij <span class="ui">Welke specialisatie?</span> (de lijst met specialisaties houdt de beheerder ook bij).</p>
-      <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Namenlijst beheren</span>, pas de namen aan en klik op <span class="ui">Namenlijst opslaan</span>. Sla het bestand op als <strong>screening-lijsten.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>screening-lijsten.txt</strong> of <strong>namen.js</strong>, dan mag dat weg.</p>
+      <p class="hint">Voor de beheerder: open in Instellingen <span class="ui">Beheren</span>, pas de namen of specialisaties aan en klik op <span class="ui">Opslaan</span>. Sla het bestand op als <strong>screening-lijsten.txt</strong> in de teammap, naast screening.html, en vervang het oude bestand. Staat er nog een oud bestand <strong>screening-lijsten.txt</strong> of <strong>namen.js</strong>, dan mag dat weg.</p>
       <h3>Zaken verdelen (voor de beheerder)</h3>
       <ol>
         <li>Maak in de teammap een map voor de ronde, bijvoorbeeld <em>Screening 2026 week 46</em>. Zet het jaar vooraan en gebruik twee cijfers voor de week (week 06), dan staan de mappen op volgorde.</li>
@@ -920,7 +960,7 @@
     <div class="blok-inhoud">
       <ul>
         <li><strong>Favoriet:</strong> druk op Ctrl+D terwijl het formulier open is. Het staat dan bij je favorieten.</li>
-        <li><strong>Snelkoppeling op het bureaublad:</strong> klik in de teammap met de rechtermuisknop op <span class="ui">screening.html</span> en kies <span class="ui">Snelkoppeling maken</span> (soms onder <span class="ui">Meer opties weergeven</span>). Sleep de snelkoppeling naar je bureaublad. Kopieer het bestand zelf niet, want dan mis je nieuwe versies en de namenlijst.</li>
+        <li><strong>Snelkoppeling op het bureaublad:</strong> klik in <span class="ui">Instellingen</span> op <span class="ui">Snelkoppeling maken</span>. Je ziet dan in een paar stappen hoe het moet en in welke map het formulier staat. Kopieer het bestand zelf niet, want dan mis je nieuwe versies en de lijsten met namen en specialisaties.</li>
         <li><strong>Grotere letters:</strong> klik rechtsboven op <span class="ui">A+ Grotere tekst</span>. Deze keuze wordt onthouden.</li>
         <li><strong>Op papier:</strong> druk het spiekbriefje af met de knop bovenaan deze handleiding en leg het naast je toetsenbord.</li>
       </ul>
@@ -964,7 +1004,7 @@
 <section id="afdruk" aria-hidden="true"></section>
 
 <!-- Namenlijst van rechters en screeners: staat naast dit bestand in de teammap en wordt
-     door de beheerder bijgehouden (Instellingen → Namenlijst beheren). Ontbreekt hij, dan
+     door de beheerder bijgehouden (Instellingen → Beheren). Ontbreekt hij, dan
      werkt het formulier met vrije tekstvelden. -->
 <!-- Namenlijst uit de teammap: screening-lijsten.txt. De oudere namen namen.js en namen.txt worden nog
      gelezen; staan er meer, dan telt de nieuwste vorm (de laatste hieronder). Ontbreekt een bestand,
@@ -976,7 +1016,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.23';
+const SCREENING_VERSIE = '2026.12.25';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1205,7 +1245,7 @@ function lsZet(sleutel, waarde) {
 }
 
 // Namenlijst: staat in screening-lijsten.txt (vroeger namen.txt / namen.js) naast dit formulier en wordt door de beheerder bijgehouden.
-// Collega's kunnen hem alleen inzien; wijzigen kan alleen via "Namenlijst beheren".
+// Collega's kunnen hem alleen inzien; wijzigen kan alleen via "Beheren".
 let namen = { rechters: [], screeners: [], specialisaties: [] };
 let nmInfo = null;   // { beheerder, bijgewerkt } uit screening-lijsten.txt, of null als er geen lijst is
 function nmSchoon(lijst) {
@@ -1286,7 +1326,7 @@ function nmMelding(tekst, soort) {
 
 function nmBestandInhoud(data) {
   return '// Namenlijst voor het screeningsformulier kanton.\n' +
-    '// Niet met de hand wijzigen: gebruik in het formulier Instellingen > Namenlijst beheren.\n' +
+    '// Niet met de hand wijzigen: gebruik in het formulier Instellingen > Beheren.\n' +
     'window.SCREENING_NAMEN = ' + JSON.stringify(data, null, 2) + ';\n';
 }
 
@@ -3289,6 +3329,66 @@ nmLaad();
 nmRender();
 nmVulBeheer();
 document.getElementById('versie').textContent = 'versie ' + SCREENING_VERSIE;
+// TWEE TABBLADEN — waarschuwing als het formulier op deze computer ook in een ander tabblad of
+// venster openstaat (zoals in de toolkit). Tabbladen melden zich bij elkaar via het storage-event,
+// dat alleen in ándere tabbladen afgaat: een nieuw tabblad roept ('ping'), open tabbladen
+// antwoorden ('pong'), bij sluiten meldt een tabblad zich af ('weg'). In het bericht staan alleen
+// een willekeurige code en een tijd, geen zaakgegevens. Niets wordt geblokkeerd: er wordt niets
+// gedeeld opgeslagen, het gaat erom dat je niet per ongeluk in twee screeningen tegelijk werkt.
+const LS_TABBLAD = 'griffiescreening_tabblad';
+const tbId = Math.random().toString(36).slice(2);
+const tbStart = Date.now();
+const tbAnderen = new Map();   // id -> starttijd van dat tabblad
+function tbStuur(type) {
+  try { localStorage.setItem(LS_TABBLAD, JSON.stringify({ type, id: tbId, start: tbStart, t: Date.now() })); } catch (e) {}
+}
+function tbWerkBij() {
+  const balk = document.getElementById('tabblad-balk');
+  if (!tbAnderen.size) { balk.hidden = true; return; }
+  const ouder = [...tbAnderen].some(([id, start]) => start < tbStart || (start === tbStart && id < tbId));
+  document.getElementById('tabblad-tekst').textContent = ouder
+    ? 'Je had het screeningsformulier al open in een ander tabblad of venster. Werk liefst daar verder en sluit dit tabblad, zodat je niet per ongeluk een screening kwijtraakt of dubbel opslaat.'
+    : 'Het screeningsformulier staat ook open in een ander tabblad of venster. Werk in één tabblad en sluit het andere, zodat je niet per ongeluk een screening kwijtraakt of dubbel opslaat.';
+  balk.hidden = false;
+}
+window.addEventListener('storage', e => {
+  if (e.key !== LS_TABBLAD || !e.newValue) return;
+  let m; try { m = JSON.parse(e.newValue); } catch (err) { return; }
+  if (!m || !m.id || m.id === tbId) return;
+  if (m.type === 'weg') {
+    // Opnieuw rondvragen: wie er nog is, antwoordt
+    tbAnderen.clear();
+    tbWerkBij();
+    setTimeout(() => tbStuur('ping'), Math.random() * 200);
+    return;
+  }
+  if (m.type === 'ping') tbStuur('pong');
+  tbAnderen.set(m.id, m.start || 0);
+  tbWerkBij();
+});
+window.addEventListener('pagehide', () => tbStuur('weg'));
+window.addEventListener('pageshow', e => { if (e.persisted) { tbAnderen.clear(); tbStuur('ping'); } });
+tbStuur('ping');
+
+// Snelkoppeling maken: toont de stappen en de map waar dit formulier staat.
+function skPlek() {
+  if (location.protocol !== 'file:') {
+    return 'Je hebt het formulier nu via internet geopend. Open het liefst het bestand screening.html in de teammap en maak daar de snelkoppeling naar.';
+  }
+  let pad = decodeURIComponent(location.pathname);
+  if (location.host) pad = '\\\\' + location.host + pad;               // netwerkschijf (\\server\map)
+  else pad = pad.replace(/^\/([A-Za-z]:)/, '$1');                       // stationsletter (S:)
+  if (/^([A-Za-z]:|\\\\)/.test(pad)) pad = pad.replace(/\//g, '\\');
+  const map = pad.replace(/[\\/][^\\/]*$/, '');
+  return 'Dit formulier staat in de map: ' + map;
+}
+document.getElementById('sk-knop').addEventListener('click', () => {
+  const uitleg = document.getElementById('sk-uitleg');
+  uitleg.hidden = !uitleg.hidden;
+  document.getElementById('sk-knop').setAttribute('aria-expanded', String(!uitleg.hidden));
+  document.getElementById('sk-plek').textContent = skPlek();
+});
+
 // Uitleg (ⓘ) sluit bij een klik ergens anders, of met Escape; je hoeft niet precies op de i te klikken.
 function scSluitInfo(behalve) {
   document.querySelectorAll('.vraag-info:not([hidden])').forEach(info => {
