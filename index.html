@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.19';
+const SCREENING_VERSIE = '2026.12.20';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1069,6 +1069,9 @@ const FORMULIER = {
         { id: 'verwijzen', vraag: 'Ambtshalve verwijzen?', type: 'janee',
           info: 'Check zowel de absolute als de relatieve bevoegdheid. Absoluut: gaat het om een aardzaak, of is het financieel belang niet hoger dan € 25.000? Relatief: is er een aanknopingspunt voor de bevoegdheid van deze rechtbank? Is een van beide niet het geval, dan ambtshalve verwijzen.',
           ja: 'Voor vonnis voorleggen aan JJM (ambtshalve verwijzen)' },
+        { id: 'specialisatie', vraag: 'Specifieke specialisatie vereist?', type: 'janee', uitvoer: 'planning',
+          ja: 'Specifieke specialisatie vereist: {specialisatieTekst}' },
+        { id: 'specialisatieTekst', vraag: 'Welke specialisatie?', type: 'tekst', toonAls: { specialisatie: 'ja' } },
         { id: 'pilot', vraag: 'Geschikt voor de pilot regiegesprek?', type: 'janee',
           info: 'Het gaat om de pilot regiegesprek. Of een zaak daarvoor geschikt is, beslis je zelf als screener. Het standaard vervolg is dan een tweede schriftelijke ronde. Kies je Ja, dan wordt Mondelinge behandeling daarom vanzelf op Nee gezet. Dat kun je zo nodig weer aanpassen.',
           ja: 'Geschikt voor de pilot regiegesprek: brieven pilot aan partijen versturen', zetOok: { ja: { mondeling: 'nee' } } },
