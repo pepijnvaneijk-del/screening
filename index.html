@@ -972,7 +972,7 @@
 // =====================================================================
 // VERSIE
 // =====================================================================
-const SCREENING_VERSIE = '2026.12.17';
+const SCREENING_VERSIE = '2026.12.18';
 
 // =====================================================================
 // FORMULIER — vragen en acties
@@ -1038,8 +1038,6 @@ const FORMULIER = {
             'C – complex: bovenmatig complexe zaken, zoals aardbevingszaken met een rechtsvraag die nog niet is uitgekristalliseerd.\n' +
             'D – zeer complex: als C, maar nog complexer. Zaken die je bij handelszaken misschien door een meervoudige kamer (MK) zou laten behandelen.',
           opties: ['A – standaard', 'B – niet complex', 'C – complex', 'D – zeer complex'] },
-        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitvoer: 'kop', uitleg: 'Meer dan één aanvinken kan', verbergAls: { oo: 'ja' },
-          opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'] },
       ],
     },
     {
@@ -1156,6 +1154,8 @@ const FORMULIER = {
     {
       titel: 'Afronding',
       vragen: [
+        { id: 'vonnisDoor', vraag: 'Vonnis door', type: 'meerkeuze', uitvoer: 'kop',   /* geen actie: komt bovenaan bij de zaakgegevens */ uitleg: 'Meer dan één aanvinken kan', verbergAls: { oo: 'ja' },
+          opties: ['junior', 'juridisch in opleiding', 'juridisch', 'senior in opleiding', 'senior', 'stafjurist'] },
         { id: 'opmerkingen', vraag: 'Overige opmerkingen / aandachtspunten', type: 'tekst', meerregels: true,
           optioneel: true, uitvoer: 'opmerking', actie: '{waarde}' },
       ],
